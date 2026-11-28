@@ -1,6 +1,17 @@
 @import 'tailwindcss';
 
 @layer base {
+  :root {
+    --surface-canvas: #111214;
+    --surface-panel: #181a1e;
+    --surface-raised: #202329;
+    --hairline: #2a2d34;
+    --ink-primary: #f3efe6;
+    --ink-secondary: #b9bec8;
+    --ink-muted: #7e8490;
+    --accent-foil: #d8c39e;
+  }
+
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
@@ -8,26 +19,45 @@
 
   body {
     margin: 0;
-    background-color: #07090e;
-    color: #f1f5f9;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
     font-family:
-      'Inter',
+      'Space Grotesk',
+      'PingFang SC',
+      'Hiragino Sans',
+      'Microsoft YaHei',
       ui-sans-serif,
       system-ui,
       -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
       sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+/* Subtle optical inspection mat grid */
+.mh-lighttable {
+  background-image:
+    linear-gradient(to right, rgba(243, 239, 230, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 239, 230, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Hide scrollbars cleanly on horizontal section rail */
+.mh-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.mh-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .mh-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 5px;
+  height: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: #2e323a;
   outline: none;
   cursor: pointer;
 }
@@ -35,13 +65,12 @@
 .mh-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: #34d399;
-  border: 2px solid #07090e;
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
-  transition: transform 0.15s ease;
+  background: #d8c39e;
+  border: 2px solid #111214;
+  transition: transform 0.14s ease;
 }
 
 .mh-slider::-webkit-slider-thumb:hover {
@@ -49,10 +78,9 @@
 }
 
 .mh-slider::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: #34d399;
-  border: 2px solid #07090e;
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+  background: #d8c39e;
+  border: 2px solid #111214;
 }

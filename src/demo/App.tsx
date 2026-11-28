@@ -1,4 +1,3 @@
-import { Globe, Layers, MousePointerClick, Sparkles, Zap } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import {
   HoloCard,
@@ -92,56 +91,66 @@ export function App() {
     : null
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#07090e] text-slate-100">
-      {/* Subtle Ambient Background Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 42% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 70%), radial-gradient(ellipse 45% 35% at 85% 25%, rgba(56, 189, 248, 0.08), transparent 70%)',
-        }}
-      />
-
+    <div className="relative min-h-screen overflow-x-clip bg-[#111214] text-[#f3efe6]">
       {/* Click-outside backdrop when any PokeHoloCard is zoomed in */}
       {activePokeId !== null && (
         <div
           aria-hidden="true"
           onClick={() => setActiveCard(null)}
-          className="fixed inset-0 z-30 bg-black/55 backdrop-blur-[2px] transition-opacity"
+          className="fixed inset-0 z-30 bg-black/70 backdrop-blur-[3px] transition-opacity"
         />
       )}
 
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#07090e]/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-400/35 bg-gradient-to-br from-emerald-400/25 to-cyan-400/10 text-emerald-300 shadow-inner">
-              <Sparkles size={16} />
-            </span>
-            <span className="text-base font-bold tracking-tight text-white">
-              Mint<span className="text-emerald-400">Holo</span>
-            </span>
-            <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
-              {t.nav.tag}
-            </span>
+      {/* Minimal Architectural Header */}
+      <header className="sticky top-0 z-40 border-b border-[#2a2d34] bg-[#111214]/92 backdrop-blur-md">
+        <div className="mx-auto flex h-[53px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-6">
+            <a href="#" className="text-[15px] font-semibold tracking-tight text-[#f3efe6]">
+              MintHolo
+            </a>
+
+            <div
+              role="tablist"
+              aria-label="Card collections"
+              className="flex items-center gap-1 text-xs"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={collection === 'pokemon'}
+                onClick={() => {
+                  setSelectedOriginal(null)
+                  setCollection('pokemon')
+                }}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  collection === 'pokemon'
+                    ? 'bg-[#202329] text-[#f3efe6]'
+                    : 'text-[#7e8490] hover:text-[#f3efe6]'
+                }`}
+              >
+                {t.poke.tabPokemon}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={collection === 'originals'}
+                onClick={() => {
+                  setActiveCard(null)
+                  setCollection('originals')
+                }}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  collection === 'originals'
+                    ? 'bg-[#202329] text-[#f3efe6]'
+                    : 'text-[#7e8490] hover:text-[#f3efe6]'
+                }`}
+              >
+                {t.poke.tabOriginals}
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300 lg:inline-flex">
-              <Zap size={12} />
-              {t.nav.perfBadge}
-            </span>
-
-            {/* Language Switcher (EN / 中文 / 日本語) */}
-            <div
-              role="group"
-              aria-label="Language switcher"
-              className="inline-flex items-center gap-0.5 rounded-full border border-white/12 bg-white/[0.04] p-0.5"
-            >
-              <span className="hidden pl-2 pr-1 text-slate-400 sm:inline-flex">
-                <Globe size={12} />
-              </span>
+          <div className="flex items-center gap-3 text-xs">
+            <div role="group" aria-label="Language switcher" className="flex items-center gap-0.5">
               {LOCALE_OPTIONS.map((opt) => {
                 const active = locale === opt.code
                 return (
@@ -151,10 +160,10 @@ export function App() {
                     aria-pressed={active}
                     title={opt.nativeName}
                     onClick={() => setLocale(opt.code)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`rounded px-2 py-1 text-[11px] transition ${
                       active
-                        ? 'bg-emerald-400/20 text-emerald-200 shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'text-[#d8c39e] underline decoration-[#d8c39e]/60 underline-offset-4'
+                        : 'text-[#7e8490] hover:text-[#f3efe6]'
                     }`}
                   >
                     {opt.label}
@@ -163,19 +172,14 @@ export function App() {
               })}
             </div>
 
-            <a
-              href="#gallery"
-              className="hidden rounded-full border border-white/12 bg-white/6 px-3.5 py-1.5 font-medium text-slate-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/12 hover:text-emerald-200 sm:inline-block"
-            >
-              {t.nav.gallery}
-            </a>
+            <span className="h-3.5 w-px bg-[#2a2d34]" aria-hidden="true" />
 
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="MintHolo on GitHub"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/6 px-3 py-1.5 font-medium text-slate-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/12 hover:text-emerald-200"
+              className="inline-flex items-center gap-1.5 text-[#9ca3af] transition hover:text-[#f3efe6]"
             >
               <GitHubIcon />
               <span className="hidden sm:inline">GitHub</span>
@@ -184,33 +188,21 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-        {/* Hero Stage */}
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 sm:pt-14">
+        {/* Optical Inspection Table Hero */}
         <section className="grid grid-cols-1 items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
-              <Layers size={13} />
-              <span>{t.hero.pill}</span>
-            </div>
-
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.2rem] lg:leading-[1.12]">
-              {t.hero.titleLead}{' '}
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
-                {t.hero.titleHighlight}
-              </span>
+            <h1 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] text-[#f3efe6] sm:text-5xl sm:leading-[1.08]">
+              {t.hero.titleLead} {t.hero.titleHighlight}
             </h1>
 
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300/90 sm:text-base">
+            <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[#9ca3af]">
               {t.hero.description}
             </p>
 
-            {/* Quick Hero Preset Switcher (for Originals mode) */}
             {collection === 'originals' && (
-              <div className="mt-6">
-                <div className="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                  {t.hero.presetLabel}
-                </div>
-                <div className="flex flex-wrap gap-2">
+              <div className="mt-7 space-y-2.5">
+                <div className="flex flex-wrap gap-1.5">
                   {HERO_PRESETS.map((preset) => {
                     const active = heroPreset === preset
                     return (
@@ -218,10 +210,10 @@ export function App() {
                         key={preset}
                         type="button"
                         onClick={() => setHeroPreset(preset)}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                        className={`rounded-md border px-2.5 py-1 text-xs transition ${
                           active
-                            ? 'border-emerald-400/60 bg-emerald-400/18 text-emerald-200'
-                            : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.08]'
+                            ? 'border-[#d8c39e] bg-[#d8c39e]/14 text-[#f3efe6]'
+                            : 'border-[#2a2d34] text-[#9ca3af] hover:border-[#434854] hover:text-[#f3efe6]'
                         }`}
                       >
                         {t.presets[preset].label}
@@ -229,72 +221,72 @@ export function App() {
                     )
                   })}
                 </div>
-                <p className="mt-2.5 text-xs text-slate-400">
-                  {t.presets[heroPreset].description}
-                </p>
+                <p className="text-xs text-[#7e8490]">{t.presets[heroPreset].description}</p>
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1.5">
-                <MousePointerClick size={13} className="text-emerald-400" />
-                {t.hero.hint}
-              </span>
-            </div>
+            <p className="mt-6 text-xs text-[#7e8490]">{t.hero.hint}</p>
           </div>
 
-          {/* Interactive Featured Card */}
+          {/* Dedicated Archival Light-Table Stage for Featured Specimen */}
           <div className="flex flex-col items-center lg:col-span-5">
-            <div className="relative w-full max-w-[310px]">
-              {collection === 'pokemon' ? (
-                <PokeHoloCard
-                  uid="hero-showcase-pikachu"
-                  id={POKE_SHOWCASE_CARD.id}
-                  name={POKE_SHOWCASE_CARD.name}
-                  number={POKE_SHOWCASE_CARD.number}
-                  set={POKE_SHOWCASE_CARD.set}
-                  types={POKE_SHOWCASE_CARD.types}
-                  subtypes={POKE_SHOWCASE_CARD.subtypes}
-                  supertype={POKE_SHOWCASE_CARD.supertype}
-                  rarity={POKE_SHOWCASE_CARD.rarity}
-                  img={POKE_SHOWCASE_CARD.images.large}
-                  back={POKE_CARD_BACK_URL}
-                  foil={POKE_SHOWCASE_CARD.foilTextureUrl}
-                  mask={POKE_SHOWCASE_CARD.maskUrl}
-                  showcase
-                  useMask={settings.useMask}
-                />
-              ) : (
-                <HoloCard
-                  preset={heroPreset}
-                  front={<CardFront card={heroOriginal} />}
-                  back={<CardBack />}
-                  maskUrl={
-                    heroPreset === 'reverse'
-                      ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
-                      : heroPreset === 'gold'
-                        ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
-                        : undefined
-                  }
-                  flipped={heroFlipped}
-                  maxTilt={settings.maxTilt}
-                  spring={settings.spring}
-                  shineIntensity={settings.shineIntensity}
-                  gyroscope={settings.gyroscope}
-                  ariaLabel={t.hero.featuredAriaLabel}
-                  onClick={() => setHeroFlipped((prev) => !prev)}
-                />
-              )}
+            <div className="mh-lighttable relative flex w-full max-w-[370px] items-center justify-center rounded-xl border border-[#2a2d34] bg-[#16181c] p-7 sm:p-9">
+              {/* Quiet optical corner registration marks */}
+              <span className="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-[#434854]" />
+              <span className="pointer-events-none absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-[#434854]" />
+              <span className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-[#434854]" />
+              <span className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-[#434854]" />
+
+              <div className="w-full max-w-[290px]">
+                {collection === 'pokemon' ? (
+                  <PokeHoloCard
+                    uid="hero-showcase-pikachu"
+                    id={POKE_SHOWCASE_CARD.id}
+                    name={POKE_SHOWCASE_CARD.name}
+                    number={POKE_SHOWCASE_CARD.number}
+                    set={POKE_SHOWCASE_CARD.set}
+                    types={POKE_SHOWCASE_CARD.types}
+                    subtypes={POKE_SHOWCASE_CARD.subtypes}
+                    supertype={POKE_SHOWCASE_CARD.supertype}
+                    rarity={POKE_SHOWCASE_CARD.rarity}
+                    img={POKE_SHOWCASE_CARD.images.large}
+                    back={POKE_CARD_BACK_URL}
+                    foil={POKE_SHOWCASE_CARD.foilTextureUrl}
+                    mask={POKE_SHOWCASE_CARD.maskUrl}
+                    showcase
+                    useMask={settings.useMask}
+                  />
+                ) : (
+                  <HoloCard
+                    preset={heroPreset}
+                    front={<CardFront card={heroOriginal} />}
+                    back={<CardBack />}
+                    maskUrl={
+                      heroPreset === 'reverse'
+                        ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
+                        : heroPreset === 'gold'
+                          ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
+                          : undefined
+                    }
+                    flipped={heroFlipped}
+                    maxTilt={settings.maxTilt}
+                    spring={settings.spring}
+                    shineIntensity={settings.shineIntensity}
+                    gyroscope={settings.gyroscope}
+                    ariaLabel={t.hero.featuredAriaLabel}
+                    onClick={() => setHeroFlipped((prev) => !prev)}
+                  />
+                )}
+              </div>
             </div>
 
             {collection === 'originals' && (
-              <div className="mt-4 flex items-center gap-3 font-mono text-[11px] text-slate-400">
+              <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-[#7e8490]">
                 <span>preset=&quot;{heroPreset}&quot;</span>
-                <span className="text-slate-600">•</span>
                 <button
                   type="button"
                   onClick={() => setHeroFlipped((prev) => !prev)}
-                  className="text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 hover:text-emerald-200"
+                  className="text-[#d8c39e] underline decoration-[#d8c39e]/50 underline-offset-4 hover:text-[#f3efe6]"
                 >
                   {heroFlipped ? t.hero.showFront : t.hero.flipToBack}
                 </button>
@@ -317,63 +309,6 @@ export function App() {
 
         {/* Collector Gallery */}
         <section id="gallery" className="scroll-mt-20">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-white">
-                {t.gallery.title}
-              </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                {t.gallery.subtitleBefore}{' '}
-                <code className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-xs text-emerald-300">
-                  HoloShowcase
-                </code>{' '}
-                {t.gallery.subtitleMiddle}{' '}
-                <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">F</kbd>{' '}
-                {t.gallery.subtitleAfter}
-              </p>
-            </div>
-
-            {/* Collection Switcher Tabs */}
-            <div
-              role="tablist"
-              aria-label="Card collections"
-              className="inline-flex rounded-full border border-white/12 bg-white/[0.04] p-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={collection === 'pokemon'}
-                onClick={() => {
-                  setSelectedOriginal(null)
-                  setCollection('pokemon')
-                }}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  collection === 'pokemon'
-                    ? 'bg-emerald-400/20 text-emerald-200 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {t.poke.tabPokemon}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={collection === 'originals'}
-                onClick={() => {
-                  setActiveCard(null)
-                  setCollection('originals')
-                }}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  collection === 'originals'
-                    ? 'bg-emerald-400/20 text-emerald-200 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {t.poke.tabOriginals}
-              </button>
-            </div>
-          </div>
-
           {collection === 'pokemon' ? (
             <PokeGallery settings={settings} />
           ) : (
@@ -390,26 +325,22 @@ export function App() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-white/8 bg-black/30 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#2a2d34] py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-[#7e8490] sm:flex-row sm:px-6">
           <div>
-            <span className="font-semibold text-slate-300">MintHolo</span> — {t.footer.coreBefore}{' '}
-            <code className="text-emerald-400/80">src/holo/</code> {t.footer.coreAfter}
+            MintHolo — {t.footer.coreBefore}{' '}
+            <code className="font-mono text-[#d8c39e]">src/holo/</code> {t.footer.coreAfter}
           </div>
-          <div className="flex items-center gap-3 font-mono">
-            <span>{t.footer.techNote}</span>
-            <span className="text-slate-700">•</span>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-slate-300 transition hover:text-emerald-300"
-            >
-              <GitHubIcon className="h-3.5 w-3.5" />
-              <span>GitHub</span>
-            </a>
-          </div>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[#9ca3af] transition hover:text-[#f3efe6]"
+          >
+            <GitHubIcon className="h-3.5 w-3.5" />
+            <span>HikariOri/mintholo</span>
+          </a>
         </div>
       </footer>
 
@@ -436,14 +367,14 @@ export function App() {
           selectedOriginalCopy && (
             <div className="space-y-1">
               <div className="flex items-center justify-center gap-2">
-                <span className="text-base font-bold text-white">
+                <span className="text-base font-medium text-[#f3efe6]">
                   {selectedOriginalCopy.name}
                 </span>
-                <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
+                <span className="font-mono text-xs text-[#d8c39e]">
                   {t.presets[activeShowcasePreset].label}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">{selectedOriginalCopy.techniqueNote}</p>
+              <p className="text-xs text-[#8f95a0]">{selectedOriginalCopy.techniqueNote}</p>
             </div>
           )
         }

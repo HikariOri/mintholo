@@ -18,7 +18,7 @@ export function PokeCardFace({ card }: { card: PokeCardItem }) {
       loading="lazy"
       decoding="async"
       draggable={false}
-      className="h-full w-full bg-slate-900 object-cover"
+      className="h-full w-full bg-[#181a1e] object-cover"
     />
   )
 }
@@ -31,7 +31,7 @@ export function PokeCardBack() {
       loading="lazy"
       decoding="async"
       draggable={false}
-      className="h-full w-full bg-slate-950 object-cover"
+      className="h-full w-full bg-[#111214] object-cover"
     />
   )
 }
@@ -48,6 +48,7 @@ export function PokeGallery({ settings }: PokeGalleryProps) {
       const hay = [
         c.name,
         c.rarity,
+        c.resolvedRarity,
         c.set,
         c.number,
         c.supertype,
@@ -61,7 +62,7 @@ export function PokeGallery({ settings }: PokeGalleryProps) {
   }, [trimmed])
 
   const renderCardGrid = (cards: PokeCardItem[]) => (
-    <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card) => {
         const uid = `${card.sectionId}-${card.id}`
         const isCommon = card.sectionId === 'common'
@@ -87,13 +88,11 @@ export function PokeGallery({ settings }: PokeGalleryProps) {
               />
             </div>
 
-            <div className="mt-3 flex w-full max-w-[300px] items-center justify-between gap-2 px-1">
-              <div className="min-w-0">
-                <h4 className="truncate text-sm font-semibold text-white">{card.name}</h4>
-                <p className="truncate font-mono text-[11px] text-slate-400">
-                  {card.set.toUpperCase()} #{card.number} · {card.resolvedRarity}
-                </p>
-              </div>
+            <div className="mt-3 flex w-full max-w-[300px] items-baseline justify-between gap-3 px-0.5">
+              <h4 className="truncate text-sm font-medium text-[#f3efe6]">{card.name}</h4>
+              <span className="shrink-0 font-mono text-[11px] text-[#7e8490]">
+                {card.set.toUpperCase()} {card.number}
+              </span>
             </div>
           </article>
         )
@@ -102,63 +101,64 @@ export function PokeGallery({ settings }: PokeGalleryProps) {
   )
 
   return (
-    <div className="space-y-10">
-      {/* Search + Quick Section Nav */}
-      <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/50 p-4 backdrop-blur-md sm:p-5">
-        <div className="relative">
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.poke.searchPlaceholder}
-            className="w-full rounded-xl border border-white/12 bg-black/40 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+    <div className="space-y-12">
+      {/* Quiet Sticky Filter & Section Index Rail */}
+      <div className="sticky top-[53px] z-20 -mx-4 border-y border-[#2a2d34] bg-[#111214]/92 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="relative w-full md:max-w-sm">
+            <Search
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7e8490]"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.poke.searchPlaceholder}
+              className="w-full rounded-md border border-[#2a2d34] bg-[#181a1e] py-1.5 pl-8 pr-8 text-xs text-[#f3efe6] placeholder-[#686e7a] outline-none transition focus:border-[#d8c39e]/70"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-[#7e8490] hover:text-[#f3efe6]"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          {!searchResults && (
+            <nav
+              aria-label="Rarity sections"
+              className="mh-no-scrollbar flex items-center gap-1 overflow-x-auto pb-0.5 md:pb-0"
             >
-              <X size={14} />
-            </button>
+              {POKE_SECTIONS.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#poke-${section.id}`}
+                  className="shrink-0 rounded-md px-2.5 py-1 text-xs text-[#9ca3af] transition hover:bg-[#1d2026] hover:text-[#f3efe6]"
+                >
+                  {t.poke.sections[section.id].title}
+                </a>
+              ))}
+            </nav>
           )}
         </div>
-
-        {/* Category Jump Pills */}
-        {!searchResults && (
-          <div className="flex flex-wrap gap-1.5">
-            {POKE_SECTIONS.map((section) => (
-              <a
-                key={section.id}
-                href={`#poke-${section.id}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-200"
-              >
-                <span>{t.poke.sections[section.id].title}</span>
-                <span className="font-mono text-[10px] text-slate-500">
-                  {section.cards.length}
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Search Results OR Full 18 Categorized Sections */}
       {searchResults ? (
-        <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-white">
+        <section className="space-y-8">
+          <div className="flex items-baseline justify-between border-b border-[#2a2d34] pb-3">
+            <h3 className="text-lg font-semibold text-[#f3efe6]">
               {t.poke.searchResults} ({searchResults.length})
             </h3>
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="text-xs text-emerald-300 hover:underline"
+              className="text-xs text-[#d8c39e] hover:underline"
             >
               {t.poke.clearSearch}
             </button>
@@ -166,36 +166,31 @@ export function PokeGallery({ settings }: PokeGalleryProps) {
           {searchResults.length > 0 ? (
             renderCardGrid(searchResults)
           ) : (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] py-16 text-center text-sm text-slate-400">
+            <div className="border border-dashed border-[#2a2d34] py-16 text-center text-sm text-[#7e8490]">
               {t.poke.noResults}
             </div>
           )}
         </section>
       ) : (
-        <div className="space-y-16">
+        <div className="space-y-20">
           {POKE_SECTIONS.map((section) => {
             const copy = t.poke.sections[section.id]
             return (
               <section
                 key={section.id}
                 id={`poke-${section.id}`}
-                className="scroll-mt-24 space-y-6"
+                className="scroll-mt-32 space-y-8"
               >
-                <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/8 pb-3">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <h3 className="text-xl font-bold tracking-tight text-white">
-                        {copy.title}
-                      </h3>
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                        {t.presets[section.preset].label}
-                      </span>
-                    </div>
-                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+                <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#2a2d34] pb-4">
+                  <div className="max-w-2xl">
+                    <h3 className="text-xl font-semibold tracking-tight text-[#f3efe6]">
+                      {copy.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#8f95a0]">
                       {copy.description}
                     </p>
                   </div>
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-[#7e8490]">
                     {section.cards.length} {t.poke.cardsUnit}
                   </span>
                 </div>

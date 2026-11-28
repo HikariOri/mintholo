@@ -1,4 +1,4 @@
-import { Compass, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Compass, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import type { GyroStatus, HoloPreset } from '../../holo'
 import { DEFAULT_PLAYGROUND_SETTINGS } from '../data/playground'
@@ -47,24 +47,17 @@ export function PlaygroundBar({
   return (
     <section
       aria-label={t.playground.ariaLabel}
-      className="rounded-2xl border border-white/10 bg-slate-900/65 shadow-2xl shadow-black/40 backdrop-blur-xl"
+      className="border-y border-[#2a2d34] bg-[#16181c]"
     >
-      {/* Bar Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           className="flex items-center gap-2.5 text-left"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-400/10 text-emerald-300">
-            <SlidersHorizontal size={16} />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold tracking-tight text-white">
-              {t.playground.title}
-            </h2>
-            <p className="text-xs text-slate-400">{t.playground.subtitle}</p>
-          </div>
+          <SlidersHorizontal size={15} className="text-[#d8c39e]" />
+          <span className="text-sm font-medium text-[#f3efe6]">{t.playground.title}</span>
+          <span className="hidden text-xs text-[#7e8490] sm:inline">{t.playground.subtitle}</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -77,13 +70,13 @@ export function PlaygroundBar({
                 ? t.playground.gyroUnsupportedTitle
                 : t.playground.gyroEnableTitle
             }
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition ${
               settings.gyroscope
-                ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200'
-                : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/20 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40'
+                ? 'border-[#d8c39e]/60 bg-[#d8c39e]/15 text-[#f3efe6]'
+                : 'border-[#2a2d34] text-[#b9bec8] hover:border-[#434854] hover:text-[#f3efe6] disabled:cursor-not-allowed disabled:opacity-40'
             }`}
           >
-            <Compass size={14} />
+            <Compass size={13} />
             <span>
               {gyroStatus === 'unsupported'
                 ? t.playground.gyroNA
@@ -96,16 +89,16 @@ export function PlaygroundBar({
           <button
             type="button"
             onClick={() => onChange(DEFAULT_PLAYGROUND_SETTINGS)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#2a2d34] px-2.5 py-1 text-xs text-[#b9bec8] transition hover:border-[#434854] hover:text-[#f3efe6]"
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={12} />
             <span>{t.playground.reset}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="rounded-md border border-[#2a2d34] px-2.5 py-1 text-xs text-[#b9bec8] transition hover:border-[#434854] hover:text-[#f3efe6]"
           >
             {expanded ? t.playground.collapse : t.playground.expand}
           </button>
@@ -113,13 +106,9 @@ export function PlaygroundBar({
       </div>
 
       {expanded && (
-        <div className="border-t border-white/10 px-4 py-4 sm:px-5">
-          {/* Global Preset Override Pills */}
+        <div className="border-t border-[#2a2d34] px-4 py-4 sm:px-6">
           <div className="mb-4 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1.5 flex items-center gap-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              <Sparkles size={12} className="text-emerald-400" />
-              {t.playground.foilPreset}
-            </span>
+            <span className="mr-1 text-xs text-[#7e8490]">{t.playground.foilPreset}</span>
             {PRESET_OPTIONS.map((opt) => {
               const active = settings.presetOverride === opt
               const label =
@@ -129,10 +118,10 @@ export function PlaygroundBar({
                   key={opt}
                   type="button"
                   onClick={() => update('presetOverride', opt)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  className={`rounded-md border px-2.5 py-1 text-xs transition ${
                     active
-                      ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200 shadow-sm shadow-emerald-500/10'
-                      : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:bg-white/[0.08]'
+                      ? 'border-[#d8c39e] bg-[#d8c39e]/15 text-[#f3efe6]'
+                      : 'border-[#2a2d34] text-[#9ca3af] hover:border-[#434854] hover:text-[#f3efe6]'
                   }`}
                 >
                   {label}
@@ -141,12 +130,11 @@ export function PlaygroundBar({
             })}
           </div>
 
-          {/* Sliders Grid */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{t.playground.stiffness}</span>
-                <span className="font-mono text-emerald-300">{settings.spring.stiffness}</span>
+                <span className="text-[#b9bec8]">{t.playground.stiffness}</span>
+                <span className="font-mono text-[#d8c39e]">{settings.spring.stiffness}</span>
               </div>
               <input
                 type="range"
@@ -164,10 +152,10 @@ export function PlaygroundBar({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{t.playground.damping}</span>
-                <span className="font-mono text-emerald-300">{settings.spring.damping}</span>
+                <span className="text-[#b9bec8]">{t.playground.damping}</span>
+                <span className="font-mono text-[#d8c39e]">{settings.spring.damping}</span>
               </div>
               <input
                 type="range"
@@ -185,10 +173,10 @@ export function PlaygroundBar({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{t.playground.maxTilt}</span>
-                <span className="font-mono text-emerald-300">{settings.maxTilt}°</span>
+                <span className="text-[#b9bec8]">{t.playground.maxTilt}</span>
+                <span className="font-mono text-[#d8c39e]">{settings.maxTilt}°</span>
               </div>
               <input
                 type="range"
@@ -201,10 +189,10 @@ export function PlaygroundBar({
               />
             </label>
 
-            <label className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{t.playground.shineIntensity}</span>
-                <span className="font-mono text-emerald-300">
+                <span className="text-[#b9bec8]">{t.playground.shineIntensity}</span>
+                <span className="font-mono text-[#d8c39e]">
                   {Math.round(settings.shineIntensity * 100)}%
                 </span>
               </div>
@@ -220,14 +208,13 @@ export function PlaygroundBar({
             </label>
           </div>
 
-          {/* Feature Toggles */}
-          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-white/8 pt-3 text-xs text-slate-300">
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#2a2d34] pt-3 text-xs text-[#b9bec8]">
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={settings.useMask}
                 onChange={(e) => update('useMask', e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-white/20 bg-slate-800 accent-emerald-400"
+                className="h-3.5 w-3.5 rounded border-[#3f444f] bg-[#111214] accent-[#d8c39e]"
               />
               <span>{t.playground.alphaMasks}</span>
             </label>
