@@ -1,0 +1,268 @@
+import { Layers, MousePointerClick, Sparkles, Zap } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { HoloCard, HoloShowcase, useGyroscope } from '../holo'
+import type { HoloPreset } from '../holo'
+import { CardBack, CardFront } from './components/CardFace'
+import { Gallery } from './components/Gallery'
+import { PlaygroundBar } from './components/PlaygroundBar'
+import { DEFAULT_PLAYGROUND_SETTINGS } from './data/playground'
+import type { PlaygroundSettings } from './data/playground'
+import { DEMO_CARDS, PRESET_META } from './data/cards'
+import type { DemoCardData } from './data/cards'
+
+const HERO_PRESETS: HoloPreset[] = ['prism', 'cosmos', 'gold', 'reverse', 'radiant', 'basic']
+
+export function App() {
+  const [settings, setSettings] = useState<PlaygroundSettings>(DEFAULT_PLAYGROUND_SETTINGS)
+  const [selectedCard, setSelectedCard] = useState<DemoCardData | null>(null)
+  const [heroPreset, setHeroPreset] = useState<HoloPreset>('prism')
+  const [heroFlipped, setHeroFlipped] = useState(false)
+
+  const { status: gyroStatus, requestPermission } = useGyroscope(false)
+
+  const handleToggleGyro = useCallback(async () => {
+    if (settings.gyroscope) {
+      setSettings((prev) => ({ ...prev, gyroscope: false }))
+      return
+    }
+    const result = await requestPermission()
+    if (result === 'granted') {
+      setSettings((prev) => ({ ...prev, gyroscope: true }))
+    }
+  }, [settings.gyroscope, requestPermission])
+
+  const heroCard = DEMO_CARDS[0]
+  const showcasePreset = selectedCard
+    ? settings.presetOverride === 'default'
+      ? selectedCard.preset
+      : settings.presetOverride
+    : 'prism'
+
+  return (
+    <div className="relative min-h-screen overflow-x-clip bg-[#07090e] text-slate-100">
+      {/* Subtle Ambient Background Aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 42% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 70%), radial-gradient(ellipse 45% 35% at 85% 25%, rgba(56, 189, 248, 0.08), transparent 70%)',
+        }}
+      />
+
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#07090e]/75 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-400/35 bg-gradient-to-br from-emerald-400/25 to-cyan-400/10 text-emerald-300 shadow-inner">
+              <Sparkles size={16} />
+            </span>
+            <span className="text-base font-bold tracking-tight text-white">
+              Mint<span className="text-emerald-400">Holo</span>
+            </span>
+            <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
+              Pure CSS · Zero WebGL
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 text-xs">
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300 md:inline-flex">
+              <Zap size={12} />
+              Motion Spring · 0 Re-renders
+            </span>
+            <a
+              href="#gallery"
+              className="rounded-full border border-white/12 bg-white/6 px-3.5 py-1.5 font-medium text-slate-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/12 hover:text-emerald-200"
+            >
+              Gallery
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+        {/* Hero Stage */}
+        <section className="grid grid-cols-1 items-center gap-10 pb-16 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
+              <Layers size={13} />
+              <span>React 19 + Motion Spring + Pure CSS Foil Shaders</span>
+            </div>
+
+            <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+              Tactile 3D Holographic Cards,{' '}
+              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
+                Pure CSS Physics.
+              </span>
+            </h1>
+
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300/90 sm:text-base">
+              MintHolo recreates physical trading-card diffraction gratings, Safari-safe alpha
+              foil masks, and dual-plane cosmic sparkle at 60fps — driven by spring-interpolated
+              CSS custom properties with zero WebGL and zero React re-renders during tilt.
+            </p>
+
+            {/* Quick Hero Preset Switcher */}
+            <div className="mt-6">
+              <div className="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                Try live shader preset on featured card
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {HERO_PRESETS.map((preset) => {
+                  const active = heroPreset === preset
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setHeroPreset(preset)}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                        active
+                          ? 'border-emerald-400/60 bg-emerald-400/18 text-emerald-200'
+                          : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      {PRESET_META[preset].label}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="mt-2.5 text-xs text-slate-400">
+                {PRESET_META[heroPreset].description}
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1.5">
+                <MousePointerClick size={13} className="text-emerald-400" />
+                Hover to tilt · Click featured card to flip 180°
+              </span>
+            </div>
+          </div>
+
+          {/* Interactive Featured Card */}
+          <div className="flex flex-col items-center lg:col-span-5">
+            <div className="relative w-full max-w-[310px]">
+              <HoloCard
+                preset={heroPreset}
+                front={<CardFront card={heroCard} />}
+                back={<CardBack />}
+                maskUrl={
+                  heroPreset === 'reverse'
+                    ? '/masks/reverse-frame.png'
+                    : heroPreset === 'gold'
+                      ? '/masks/gold-etch.png'
+                      : undefined
+                }
+                flipped={heroFlipped}
+                maxTilt={settings.maxTilt}
+                spring={settings.spring}
+                glare={settings.glare}
+                shineIntensity={settings.shineIntensity}
+                gyroscope={settings.gyroscope}
+                ariaLabel="Featured interactive holographic card — click to flip"
+                onClick={() => setHeroFlipped((prev) => !prev)}
+              />
+            </div>
+            <div className="mt-4 flex items-center gap-3 font-mono text-[11px] text-slate-400">
+              <span>preset=&quot;{heroPreset}&quot;</span>
+              <span className="text-slate-600">•</span>
+              <button
+                type="button"
+                onClick={() => setHeroFlipped((prev) => !prev)}
+                className="text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 hover:text-emerald-200"
+              >
+                {heroFlipped ? 'Show Front' : 'Flip 180°'}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Playground Studio Bar */}
+        <div className="mb-12">
+          <PlaygroundBar
+            settings={settings}
+            onChange={setSettings}
+            gyroStatus={gyroStatus}
+            onToggleGyro={handleToggleGyro}
+          />
+        </div>
+
+        {/* Collector Gallery */}
+        <section id="gallery" className="scroll-mt-20">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-white">
+                Collector Foil Showcase
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Click any card to launch the shared-element{' '}
+                <code className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-xs text-emerald-300">
+                  HoloShowcase
+                </code>{' '}
+                inspector. Double-click or press <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">F</kbd> to flip.
+              </p>
+            </div>
+            <div className="font-mono text-xs text-slate-400">
+              {DEMO_CARDS.length} Curated Presets
+            </div>
+          </div>
+
+          <Gallery
+            cards={DEMO_CARDS}
+            settings={settings}
+            selectedCardId={selectedCard?.id ?? null}
+            onSelectCard={setSelectedCard}
+          />
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-white/8 bg-black/30 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
+          <div>
+            <span className="font-semibold text-slate-300">MintHolo</span> — Core engine isolated
+            in <code className="text-emerald-400/80">src/holo/</code> for future npm library
+            extraction.
+          </div>
+          <div className="font-mono">
+            CSS Vars + Motion Spring · Safari Alpha Mask Safe
+          </div>
+        </div>
+      </footer>
+
+      {/* Shared-Element Fullscreen Showcase Modal */}
+      <HoloShowcase
+        open={selectedCard !== null}
+        layoutId={selectedCard ? `mintholo-card-${selectedCard.id}` : 'mintholo-empty'}
+        onClose={() => setSelectedCard(null)}
+        cardProps={{
+          preset: showcasePreset,
+          front: selectedCard ? <CardFront card={selectedCard} /> : null,
+          back: <CardBack />,
+          maskUrl:
+            selectedCard && settings.useMask ? selectedCard.maskUrl : undefined,
+          maxTilt: Math.max(settings.maxTilt, 24),
+          spring: settings.spring,
+          glare: settings.glare,
+          shineIntensity: settings.shineIntensity,
+          gyroscope: settings.gyroscope,
+        }}
+        caption={
+          selectedCard && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-base font-bold text-white">{selectedCard.name}</span>
+                <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
+                  {PRESET_META[showcasePreset].label}
+                </span>
+              </div>
+              <p className="text-xs text-slate-400">{selectedCard.techniqueNote}</p>
+            </div>
+          )
+        }
+      />
+    </div>
+  )
+}
+
+export default App

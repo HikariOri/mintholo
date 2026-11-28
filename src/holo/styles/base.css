@@ -1,0 +1,314 @@
+/* ==========================================================================
+   MintHolo Core 3D & Holographic Base Layer
+   Zero-rerender CSS custom property contract:
+     --pointer-x / --pointer-y       : 0% ~ 100%
+     --pointer-from-center           : 0 ~ 1
+     --pointer-from-left / -top      : 0 ~ 1
+     --bg-x / --bg-y                 : 35% ~ 65%
+     --rotate-x / --rotate-y         : -Ndeg ~ Ndeg
+     --card-opacity                  : 0 ~ 1
+     --card-scale                    : 1 ~ scaleOnHover
+     --shine-intensity               : 0 ~ 1.6
+   ========================================================================== */
+
+.mh-card {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --pointer-from-center: 0;
+  --pointer-from-left: 0.5;
+  --pointer-from-top: 0.5;
+  --bg-x: 50%;
+  --bg-y: 50%;
+  --rotate-x: 0deg;
+  --rotate-y: 0deg;
+  --card-opacity: 0;
+  --card-scale: 1;
+  --shine-intensity: 1;
+  --card-radius: 5.4% / 3.8%;
+  --foil-grain: url('/textures/holo-grain.png');
+  --cosmos-tex: url('/textures/cosmos-stars.png');
+
+  position: relative;
+  display: block;
+  width: 100%;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  outline: none;
+  cursor: pointer;
+}
+
+.mh-card:focus-visible .mh-card__front {
+  box-shadow:
+    0 0 0 2px #07090e,
+    0 0 0 4px #34d399;
+}
+
+.mh-card__translater {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: scale3d(var(--card-scale), var(--card-scale), 1);
+  will-change: transform;
+}
+
+.mh-card__rotator {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rotate-x)) rotateY(var(--rotate-y));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Remove CSS transition lag while pointer is actively driving spring values */
+.mh-card[data-interacting='true'] .mh-card__rotator {
+  transition: none;
+}
+
+/* 180deg flip state (smoothly transitions even when interacting) */
+.mh-card[data-flipped='true'] .mh-card__rotator {
+  transform: rotateX(var(--rotate-x)) rotateY(calc(var(--rotate-y) + 180deg));
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Note: border-radius & overflow:hidden live ONLY on front/back faces,
+   never on __rotator, to prevent preserve-3d flattening bugs in Safari/Chrome */
+.mh-card__front,
+.mh-card__back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0.1px);
+  box-shadow:
+    0 12px 28px -10px rgba(0, 0, 0, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: box-shadow 0.35s ease;
+}
+
+.mh-card[data-interacting='true'] .mh-card__front,
+.mh-card[data-interacting='true'] .mh-card__back {
+  box-shadow:
+    calc(var(--pointer-from-left) * -18px + 9px)
+    calc(var(--pointer-from-top) * -18px + 22px)
+    38px -8px rgba(0, 0, 0, 0.84),
+    0 0 28px -6px rgba(52, 211, 153, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.mh-card[data-active='true'] .mh-card__front,
+.mh-card[data-active='true'] .mh-card__back {
+  box-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.9),
+    0 0 48px -10px rgba(52, 211, 153, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+}
+
+.mh-card__back {
+  transform: rotateY(180deg) translate3d(0, 0, 0.1px);
+}
+
+.mh-card__content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Holographic Shine & Glare Overlays
+   GPU optimization: resting cards stay opacity: 0 with no active filter cost
+   ========================================================================== */
+
+.mh-card__shine,
+.mh-card__glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--card-opacity) * var(--shine-intensity));
+  will-change: opacity, background-position;
+}
+
+.mh-card__shine {
+  z-index: 2;
+  display: grid;
+  overflow: hidden;
+  mix-blend-mode: color-dodge;
+}
+
+.mh-card__shine::before,
+.mh-card__shine::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Safari-safe Alpha Channel Masking */
+.mh-card[data-masked='true'] .mh-card__shine {
+  -webkit-mask-image: var(--foil-mask);
+  mask-image: var(--foil-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-mode: alpha;
+}
+
+.mh-card__glare {
+  z-index: 3;
+  mix-blend-mode: overlay;
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.72) 8%,
+    rgba(255, 255, 255, 0.32) 26%,
+    rgba(0, 0, 0, 0.45) 88%
+  );
+  opacity: calc(var(--card-opacity) * 0.75);
+}
+
+.mh-card__glare--back {
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--card-opacity) * 0.55);
+}
+
+/* ==========================================================================
+   Showcase Fullscreen Inspection Overlay
+   ========================================================================== */
+
+.mh-showcase {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.mh-showcase__backdrop {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(16, 26, 36, 0.78),
+    rgba(4, 6, 11, 0.94) 72%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.mh-showcase__stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.mh-showcase__card-wrap {
+  width: min(76vw, 370px);
+  max-height: 70vh;
+}
+
+.mh-showcase__hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: 92vw;
+}
+
+.mh-showcase__caption {
+  text-align: center;
+}
+
+.mh-showcase__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(16px);
+}
+
+.mh-showcase__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.mh-showcase__btn:hover {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+
+.mh-showcase__btn[data-pressed='true'] {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #6ee7b7;
+}
+
+.mh-showcase__btn--close:hover {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+.mh-showcase__kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(226, 232, 240, 0.8);
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-card__translater,
+  .mh-card__rotator {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .mh-card[data-flipped='true'] .mh-card__rotator {
+    transform: rotateY(180deg) !important;
+  }
+
+  .mh-card__shine,
+  .mh-card__glare {
+    opacity: 0 !important;
+  }
+}

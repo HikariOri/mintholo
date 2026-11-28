@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Preset: radiant
+   Radiant Criss-Cross Diamond Prism: intersecting +45deg / -45deg diffraction
+   bars with electric mint, magenta, and chrome specular cross-flashes.
+   ========================================================================== */
+
+.mh-card[data-preset='radiant'] .mh-card__shine {
+  background-image:
+    var(--foil-grain),
+    repeating-linear-gradient(
+      45deg,
+      rgba(12, 18, 28, 0.9) 0%,
+      rgba(52, 211, 153, 0.85) 3.5%,
+      rgba(244, 114, 182, 0.85) 7%,
+      rgba(56, 189, 248, 0.85) 10.5%,
+      rgba(12, 18, 28, 0.9) 14%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(12, 18, 28, 0.85) 0%,
+      rgba(255, 255, 255, 0.7) 3%,
+      rgba(167, 243, 208, 0.8) 6%,
+      rgba(192, 132, 252, 0.8) 9%,
+      rgba(12, 18, 28, 0.85) 13%
+    );
+
+  background-blend-mode: soft-light, screen, exclusion;
+  background-size:
+    160px 160px,
+    300% 300%,
+    300% 300%;
+  background-position:
+    calc(var(--bg-x) * 0.5) calc(var(--bg-y) * 0.5),
+    calc(var(--bg-x) * 1.8) calc(var(--bg-y) * 1.8),
+    calc((100% - var(--bg-x)) * 1.8) calc(var(--bg-y) * 1.8);
+
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc((var(--pointer-from-center) * 0.38) + 0.6))
+    contrast(2.15)
+    saturate(1.35);
+}
+
+.mh-card[data-preset='radiant'] .mh-card__shine::after {
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.9) 4%,
+    rgba(52, 211, 153, 0.45) 22%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.72;
+}
+
+.mh-card[data-preset='radiant'] .mh-card__glare {
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.9) 6%,
+    rgba(167, 243, 208, 0.35) 24%,
+    rgba(8, 12, 22, 0.58) 88%
+  );
+  mix-blend-mode: overlay;
+}

@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Preset: basic
+   Clean satin laminated coating with soft diagonal specular sweep
+   ========================================================================== */
+
+.mh-card[data-preset='basic'] .mh-card__shine {
+  mix-blend-mode: soft-light;
+  background-image: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.28) 44%,
+    rgba(230, 255, 248, 0.48) 50%,
+    rgba(255, 255, 255, 0.24) 56%,
+    transparent 76%
+  );
+  background-size: 260% 260%;
+  background-position:
+    calc(var(--bg-x) * 1.4 - 20%)
+    calc(var(--bg-y) * 1.4 - 20%);
+  opacity: calc(var(--card-opacity) * 0.72 * var(--shine-intensity));
+}
+
+.mh-card[data-preset='basic'] .mh-card__glare {
+  mix-blend-mode: overlay;
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.78) 6%,
+    rgba(255, 255, 255, 0.28) 28%,
+    rgba(10, 14, 24, 0.35) 90%
+  );
+}

@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Preset: prism
+   Classic full-spectrum rainbow diffraction grating with opposing dual-layer
+   interference and micro-grain foil sparkle (inspired by pokemon-cards-css)
+   ========================================================================== */
+
+.mh-card[data-preset='prism'] .mh-card__shine {
+  --prism-angle: 122deg;
+  --prism-step: 5.5%;
+
+  background-image:
+    var(--foil-grain),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 108, 128, 0.9) calc(var(--prism-step) * 1),
+      rgba(255, 224, 92, 0.9) calc(var(--prism-step) * 2),
+      rgba(104, 255, 182, 0.9) calc(var(--prism-step) * 3),
+      rgba(86, 226, 255, 0.9) calc(var(--prism-step) * 4),
+      rgba(154, 134, 255, 0.9) calc(var(--prism-step) * 5),
+      rgba(255, 118, 228, 0.9) calc(var(--prism-step) * 6),
+      rgba(255, 108, 128, 0.9) calc(var(--prism-step) * 7)
+    ),
+    repeating-linear-gradient(
+      var(--prism-angle),
+      #0e152e 0%,
+      hsl(180, 14%, 58%) 3.8%,
+      hsl(180, 32%, 68%) 4.6%,
+      hsl(180, 14%, 58%) 5.4%,
+      #0e152e 10%,
+      #0e152e 12%
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      rgba(0, 0, 0, 0.08) 12%,
+      rgba(0, 0, 0, 0.24) 24%,
+      rgba(0, 0, 0, 0.72) 115%
+    );
+
+  background-blend-mode: soft-light, hue, hard-light, multiply;
+  background-size:
+    180px 180px,
+    200% 700%,
+    300% 300%,
+    200% 200%;
+  background-position:
+    calc(var(--bg-x) * 0.6) calc(var(--bg-y) * 0.6),
+    0% calc(var(--bg-y) * 1.45),
+    calc(var(--bg-x) * 1.25) calc(var(--bg-y) * 1.25),
+    var(--bg-x) var(--bg-y);
+
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc((var(--pointer-from-center) * 0.35) + 0.58))
+    contrast(2.1)
+    saturate(1.35);
+}
+
+.mh-card[data-preset='prism'] .mh-card__shine::after {
+  background-image:
+    repeating-linear-gradient(
+      calc(var(--prism-angle) * -1),
+      #0e152e 0%,
+      rgba(120, 255, 220, 0.45) 4%,
+      rgba(255, 160, 235, 0.45) 5.5%,
+      #0e152e 11%
+    );
+  background-size: 360% 360%;
+  background-position:
+    calc((100% - var(--bg-x)) * 1.35)
+    calc((100% - var(--bg-y)) * 1.35);
+  mix-blend-mode: exclusion;
+  opacity: 0.6;
+}
+
+.mh-card[data-preset='prism'] .mh-card__glare {
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.85) 8%,
+    rgba(190, 255, 240, 0.38) 26%,
+    rgba(12, 18, 32, 0.58) 92%
+  );
+  mix-blend-mode: overlay;
+}
