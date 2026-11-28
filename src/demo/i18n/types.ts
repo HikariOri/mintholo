@@ -159,5 +159,14 @@ export interface LocaleDictionary {
       previewTriptych: string
       dissectBtn: string
     }
+    blender: {
+      exportBtn: string
+      exportShort: string
+      fetching: string
+      converting: string
+      packaging: string
+      done: string
+      error: string
+    }
   }
 }
