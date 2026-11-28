@@ -1,6 +1,7 @@
 import { Check, Copy, Layers, RotateCcw, Search, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { PokeHoloCard } from '../../holo'
 import {
   ALL_POKE_CARDS,
@@ -19,6 +20,7 @@ import type { StudioRaritySpec } from './rarityCatalog'
 import './studio.css'
 
 type StudioTab = 'dissector' | 'workbench' | 'sandbox' | 'matrix'
+const VALID_STUDIO_TABS = new Set<StudioTab>(['dissector', 'workbench', 'sandbox', 'matrix'])
 
 function copyToClipboard(text: string, onCopied: () => void) {
   if (navigator.clipboard?.writeText) {
@@ -108,11 +110,36 @@ function TriptychStrip({
 export function StudioView() {
   const { locale, t } = useI18n()
   const st = t.studio
+  const { tab: rawTab } = useParams<{ tab?: string }>()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const [activeTab, setActiveTab] = useState<StudioTab>('dissector')
+  const activeTab: StudioTab =
+    rawTab && VALID_STUDIO_TABS.has(rawTab as StudioTab) ? (rawTab as StudioTab) : 'dissector'
+
+  const setActiveTab = useCallback(
+    (tab: StudioTab) => {
+      void navigate(`/studio/${tab}`)
+    },
+    [navigate],
+  )
 
   // ==================== TAB 1: 3D LAYER DISSECTOR ====================
-  const [dissectorCard, setDissectorCard] = useState<PokeCardItem>(POKE_SHOWCASE_CARD)
+  const cardIdParam = searchParams.get('card')
+  const dissectorCard = useMemo<PokeCardItem>(() => {
+    if (cardIdParam) {
+      const found = ALL_POKE_CARDS.find((c) => c.id === cardIdParam)
+      if (found) return found
+    }
+    return POKE_SHOWCASE_CARD
+  }, [cardIdParam])
+
+  const setDissectorCard = useCallback(
+    (card: PokeCardItem) => {
+      setSearchParams({ card: card.id }, { replace: true })
+    },
+    [setSearchParams],
+  )
   const [explodePx, setExplodePx] = useState(0)
   const [orbit, setOrbit] = useState({ y: -36, x: 16 })
   const [layers, setLayers] = useState({
@@ -305,8 +332,7 @@ export function StudioView() {
   }, [matSearch, matSection])
 
   const sendToDissector = (card: PokeCardItem) => {
-    setDissectorCard(card)
-    setActiveTab('dissector')
+    void navigate(`/studio/dissector?card=${encodeURIComponent(card.id)}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

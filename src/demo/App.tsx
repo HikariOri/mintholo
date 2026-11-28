@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router'
 import {
   HoloCard,
   HoloShowcase,
@@ -14,7 +15,6 @@ import { CardBack, CardFront } from './components/CardFace'
 import { Gallery } from './components/Gallery'
 import { PlaygroundBar } from './components/PlaygroundBar'
 import { PokeGallery } from './components/PokeGallery'
-import { StudioView } from './studio/StudioView'
 import { DEMO_CARDS } from './data/cards'
 import type { DemoCardData } from './data/cards'
 import { DEFAULT_PLAYGROUND_SETTINGS } from './data/playground'
@@ -22,8 +22,7 @@ import type { PlaygroundSettings } from './data/playground'
 import { POKE_CARD_BACK_URL, POKE_SHOWCASE_CARD } from './data/pokeCards'
 import { LOCALE_OPTIONS } from './i18n/translations'
 import { useI18n } from './i18n/useI18n'
-
-type CollectionTab = 'pokemon' | 'originals' | 'studio'
+import { StudioView } from './studio/StudioView'
 
 const GITHUB_REPO_URL = 'https://github.com/HikariOri/mintholo'
 
@@ -53,7 +52,6 @@ const HERO_PRESETS: HoloPreset[] = [
 
 export function App() {
   const { locale, setLocale, t } = useI18n()
-  const [collection, setCollection] = useState<CollectionTab>('pokemon')
   const [settings, setSettings] = useState<PlaygroundSettings>(DEFAULT_PLAYGROUND_SETTINGS)
   const [selectedOriginal, setSelectedOriginal] = useState<DemoCardData | null>(null)
   const [heroPreset, setHeroPreset] = useState<HoloPreset>('prism')
@@ -91,6 +89,145 @@ export function App() {
     ? (t.cards[selectedOriginal.id] ?? selectedOriginal)
     : null
 
+  const renderCollectionView = (mode: 'pokemon' | 'originals') => (
+    <>
+      {/* Optical Inspection Table Hero */}
+      <section className="grid grid-cols-1 items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-7">
+          <h1 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] text-[#f3efe6] sm:text-5xl sm:leading-[1.08]">
+            {t.hero.titleLead} {t.hero.titleHighlight}
+          </h1>
+
+          <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[#9ca3af]">
+            {t.hero.description}
+          </p>
+
+          {mode === 'originals' && (
+            <div className="mt-7 space-y-2.5">
+              <div className="flex flex-wrap gap-1.5">
+                {HERO_PRESETS.map((preset) => {
+                  const active = heroPreset === preset
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setHeroPreset(preset)}
+                      className={`rounded-md border px-2.5 py-1 text-xs transition ${
+                        active
+                          ? 'border-[#d8c39e] bg-[#d8c39e]/14 text-[#f3efe6]'
+                          : 'border-[#2a2d34] text-[#9ca3af] hover:border-[#434854] hover:text-[#f3efe6]'
+                      }`}
+                    >
+                      {t.presets[preset].label}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="text-xs text-[#7e8490]">{t.presets[heroPreset].description}</p>
+            </div>
+          )}
+
+          <p className="mt-6 text-xs text-[#7e8490]">{t.hero.hint}</p>
+        </div>
+
+        {/* Dedicated Archival Light-Table Stage for Featured Specimen */}
+        <div className="flex flex-col items-center lg:col-span-5">
+          <div className="mh-lighttable relative flex w-full max-w-[370px] items-center justify-center rounded-xl border border-[#2a2d34] bg-[#16181c] p-7 sm:p-9">
+            {/* Quiet optical corner registration marks */}
+            <span className="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-[#434854]" />
+            <span className="pointer-events-none absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-[#434854]" />
+            <span className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-[#434854]" />
+            <span className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-[#434854]" />
+
+            <div className="w-full max-w-[290px]">
+              {mode === 'pokemon' ? (
+                <PokeHoloCard
+                  uid="hero-showcase-pikachu"
+                  id={POKE_SHOWCASE_CARD.id}
+                  name={POKE_SHOWCASE_CARD.name}
+                  number={POKE_SHOWCASE_CARD.number}
+                  set={POKE_SHOWCASE_CARD.set}
+                  types={POKE_SHOWCASE_CARD.types}
+                  subtypes={POKE_SHOWCASE_CARD.subtypes}
+                  supertype={POKE_SHOWCASE_CARD.supertype}
+                  rarity={POKE_SHOWCASE_CARD.rarity}
+                  img={POKE_SHOWCASE_CARD.images.large}
+                  back={POKE_CARD_BACK_URL}
+                  foil={POKE_SHOWCASE_CARD.foilTextureUrl}
+                  mask={POKE_SHOWCASE_CARD.maskUrl}
+                  showcase
+                  useMask={settings.useMask}
+                />
+              ) : (
+                <HoloCard
+                  preset={heroPreset}
+                  front={<CardFront card={heroOriginal} />}
+                  back={<CardBack />}
+                  maskUrl={
+                    heroPreset === 'reverse'
+                      ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
+                      : heroPreset === 'gold'
+                        ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
+                        : undefined
+                  }
+                  flipped={heroFlipped}
+                  maxTilt={settings.maxTilt}
+                  spring={settings.spring}
+                  shineIntensity={settings.shineIntensity}
+                  gyroscope={settings.gyroscope}
+                  ariaLabel={t.hero.featuredAriaLabel}
+                  onClick={() => setHeroFlipped((prev) => !prev)}
+                />
+              )}
+            </div>
+          </div>
+
+          {mode === 'originals' && (
+            <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-[#7e8490]">
+              <span>preset=&quot;{heroPreset}&quot;</span>
+              <button
+                type="button"
+                onClick={() => setHeroFlipped((prev) => !prev)}
+                className="text-[#d8c39e] underline decoration-[#d8c39e]/50 underline-offset-4 hover:text-[#f3efe6]"
+              >
+                {heroFlipped ? t.hero.showFront : t.hero.flipToBack}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Playground Studio Bar (for MintHolo Originals) */}
+      {mode === 'originals' && (
+        <div className="mb-12">
+          <PlaygroundBar
+            settings={settings}
+            onChange={setSettings}
+            gyroStatus={gyroStatus}
+            onToggleGyro={handleToggleGyro}
+          />
+        </div>
+      )}
+
+      {/* Collector Gallery */}
+      <section id="gallery" className="scroll-mt-20">
+        {mode === 'pokemon' ? (
+          <PokeGallery settings={settings} />
+        ) : (
+          <Gallery
+            cards={DEMO_CARDS}
+            settings={settings}
+            selectedCardId={selectedOriginal?.id ?? null}
+            onSelectCard={(card) => {
+              triggerMobileGyroOnGesture()
+              setSelectedOriginal(card)
+            }}
+          />
+        )}
+      </section>
+    </>
+  )
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#111214] text-[#f3efe6]">
       {/* Click-outside backdrop when any PokeHoloCard is zoomed in */}
@@ -106,65 +243,61 @@ export function App() {
       <header className="sticky top-0 z-40 border-b border-[#2a2d34] bg-[#111214]/92 backdrop-blur-md">
         <div className="mx-auto flex h-[53px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
-            <a href="#" className="text-[15px] font-semibold tracking-tight text-[#f3efe6]">
-              MintHolo
-            </a>
-
-            <div
-              role="tablist"
-              aria-label="Card collections"
-              className="flex items-center gap-1 text-xs"
+            <Link
+              to="/pokemon"
+              onClick={() => {
+                setSelectedOriginal(null)
+                setActiveCard(null)
+              }}
+              className="text-[15px] font-semibold tracking-tight text-[#f3efe6]"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={collection === 'pokemon'}
-                onClick={() => {
-                  setSelectedOriginal(null)
-                  setCollection('pokemon')
-                }}
-                className={`rounded-md px-2.5 py-1 transition ${
-                  collection === 'pokemon'
-                    ? 'bg-[#202329] text-[#f3efe6]'
-                    : 'text-[#7e8490] hover:text-[#f3efe6]'
-                }`}
+              MintHolo
+            </Link>
+
+            <nav aria-label="Card collections" className="flex items-center gap-1 text-xs">
+              <NavLink
+                to="/pokemon"
+                onClick={() => setSelectedOriginal(null)}
+                className={({ isActive }) =>
+                  `rounded-md px-2.5 py-1 transition ${
+                    isActive
+                      ? 'bg-[#202329] text-[#f3efe6]'
+                      : 'text-[#7e8490] hover:text-[#f3efe6]'
+                  }`
+                }
               >
                 {t.poke.tabPokemon}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={collection === 'originals'}
-                onClick={() => {
-                  setActiveCard(null)
-                  setCollection('originals')
-                }}
-                className={`rounded-md px-2.5 py-1 transition ${
-                  collection === 'originals'
-                    ? 'bg-[#202329] text-[#f3efe6]'
-                    : 'text-[#7e8490] hover:text-[#f3efe6]'
-                }`}
+              </NavLink>
+              <NavLink
+                to="/originals"
+                onClick={() => setActiveCard(null)}
+                className={({ isActive }) =>
+                  `rounded-md px-2.5 py-1 transition ${
+                    isActive
+                      ? 'bg-[#202329] text-[#f3efe6]'
+                      : 'text-[#7e8490] hover:text-[#f3efe6]'
+                  }`
+                }
               >
                 {t.poke.tabOriginals}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={collection === 'studio'}
+              </NavLink>
+              <NavLink
+                to="/studio"
                 onClick={() => {
                   setActiveCard(null)
                   setSelectedOriginal(null)
-                  setCollection('studio')
                 }}
-                className={`rounded-md px-2.5 py-1 transition ${
-                  collection === 'studio'
-                    ? 'bg-[#202329] text-[#d8c39e]'
-                    : 'text-[#7e8490] hover:text-[#f3efe6]'
-                }`}
+                className={({ isActive }) =>
+                  `rounded-md px-2.5 py-1 transition ${
+                    isActive
+                      ? 'bg-[#202329] text-[#d8c39e]'
+                      : 'text-[#7e8490] hover:text-[#f3efe6]'
+                  }`
+                }
               >
                 {t.poke.tabStudio}
-              </button>
-            </div>
+              </NavLink>
+            </nav>
           </div>
 
           <div className="flex items-center gap-3 text-xs">
@@ -207,146 +340,13 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 sm:pt-14">
-        {collection === 'studio' ? (
-          <StudioView />
-        ) : (
-          <>
-            {/* Optical Inspection Table Hero */}
-        <section className="grid grid-cols-1 items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <h1 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] text-[#f3efe6] sm:text-5xl sm:leading-[1.08]">
-              {t.hero.titleLead} {t.hero.titleHighlight}
-            </h1>
-
-            <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[#9ca3af]">
-              {t.hero.description}
-            </p>
-
-            {collection === 'originals' && (
-              <div className="mt-7 space-y-2.5">
-                <div className="flex flex-wrap gap-1.5">
-                  {HERO_PRESETS.map((preset) => {
-                    const active = heroPreset === preset
-                    return (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setHeroPreset(preset)}
-                        className={`rounded-md border px-2.5 py-1 text-xs transition ${
-                          active
-                            ? 'border-[#d8c39e] bg-[#d8c39e]/14 text-[#f3efe6]'
-                            : 'border-[#2a2d34] text-[#9ca3af] hover:border-[#434854] hover:text-[#f3efe6]'
-                        }`}
-                      >
-                        {t.presets[preset].label}
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="text-xs text-[#7e8490]">{t.presets[heroPreset].description}</p>
-              </div>
-            )}
-
-            <p className="mt-6 text-xs text-[#7e8490]">{t.hero.hint}</p>
-          </div>
-
-          {/* Dedicated Archival Light-Table Stage for Featured Specimen */}
-          <div className="flex flex-col items-center lg:col-span-5">
-            <div className="mh-lighttable relative flex w-full max-w-[370px] items-center justify-center rounded-xl border border-[#2a2d34] bg-[#16181c] p-7 sm:p-9">
-              {/* Quiet optical corner registration marks */}
-              <span className="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-[#434854]" />
-              <span className="pointer-events-none absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-[#434854]" />
-              <span className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-[#434854]" />
-              <span className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-[#434854]" />
-
-              <div className="w-full max-w-[290px]">
-                {collection === 'pokemon' ? (
-                  <PokeHoloCard
-                    uid="hero-showcase-pikachu"
-                    id={POKE_SHOWCASE_CARD.id}
-                    name={POKE_SHOWCASE_CARD.name}
-                    number={POKE_SHOWCASE_CARD.number}
-                    set={POKE_SHOWCASE_CARD.set}
-                    types={POKE_SHOWCASE_CARD.types}
-                    subtypes={POKE_SHOWCASE_CARD.subtypes}
-                    supertype={POKE_SHOWCASE_CARD.supertype}
-                    rarity={POKE_SHOWCASE_CARD.rarity}
-                    img={POKE_SHOWCASE_CARD.images.large}
-                    back={POKE_CARD_BACK_URL}
-                    foil={POKE_SHOWCASE_CARD.foilTextureUrl}
-                    mask={POKE_SHOWCASE_CARD.maskUrl}
-                    showcase
-                    useMask={settings.useMask}
-                  />
-                ) : (
-                  <HoloCard
-                    preset={heroPreset}
-                    front={<CardFront card={heroOriginal} />}
-                    back={<CardBack />}
-                    maskUrl={
-                      heroPreset === 'reverse'
-                        ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
-                        : heroPreset === 'gold'
-                          ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
-                          : undefined
-                    }
-                    flipped={heroFlipped}
-                    maxTilt={settings.maxTilt}
-                    spring={settings.spring}
-                    shineIntensity={settings.shineIntensity}
-                    gyroscope={settings.gyroscope}
-                    ariaLabel={t.hero.featuredAriaLabel}
-                    onClick={() => setHeroFlipped((prev) => !prev)}
-                  />
-                )}
-              </div>
-            </div>
-
-            {collection === 'originals' && (
-              <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-[#7e8490]">
-                <span>preset=&quot;{heroPreset}&quot;</span>
-                <button
-                  type="button"
-                  onClick={() => setHeroFlipped((prev) => !prev)}
-                  className="text-[#d8c39e] underline decoration-[#d8c39e]/50 underline-offset-4 hover:text-[#f3efe6]"
-                >
-                  {heroFlipped ? t.hero.showFront : t.hero.flipToBack}
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Playground Studio Bar (for MintHolo Originals) */}
-        {collection === 'originals' && (
-          <div className="mb-12">
-            <PlaygroundBar
-              settings={settings}
-              onChange={setSettings}
-              gyroStatus={gyroStatus}
-              onToggleGyro={handleToggleGyro}
-            />
-          </div>
-        )}
-
-        {/* Collector Gallery */}
-        <section id="gallery" className="scroll-mt-20">
-          {collection === 'pokemon' ? (
-            <PokeGallery settings={settings} />
-          ) : (
-            <Gallery
-              cards={DEMO_CARDS}
-              settings={settings}
-              selectedCardId={selectedOriginal?.id ?? null}
-              onSelectCard={(card) => {
-                triggerMobileGyroOnGesture()
-                setSelectedOriginal(card)
-              }}
-            />
-          )}
-        </section>
-          </>
-        )}
+        <Routes>
+          <Route path="/pokemon" element={renderCollectionView('pokemon')} />
+          <Route path="/originals" element={renderCollectionView('originals')} />
+          <Route path="/studio" element={<Navigate to="/studio/dissector" replace />} />
+          <Route path="/studio/:tab" element={<StudioView />} />
+          <Route path="*" element={<Navigate to="/pokemon" replace />} />
+        </Routes>
       </main>
 
       {/* Quiet Footer */}
