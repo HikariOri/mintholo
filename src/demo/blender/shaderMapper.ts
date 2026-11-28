@@ -12,6 +12,7 @@ export type BlenderShaderFamily =
   | 'MH_RegularHolo'
   | 'MH_Cosmos'
   | 'MH_Reverse'
+  | 'MH_Radiant'
   | 'MH_SunpillarEtched'
   | 'MH_GlitterSecret'
 
@@ -87,15 +88,11 @@ export function resolveBlenderShaderFamily(rarity: string): BlenderShaderFamily 
   const r = rarity.toLowerCase()
   if (r.includes('reverse')) return 'MH_Reverse'
   if (r.includes('cosmos')) return 'MH_Cosmos'
+  if (r.includes('radiant')) return 'MH_Radiant'
   if (r.includes('secret') || r.includes('rainbow') || r.includes('amazing')) {
     return 'MH_GlitterSecret'
   }
-  if (
-    r.includes('v') ||
-    r.includes('ultra') ||
-    r.includes('radiant') ||
-    r.includes('shiny')
-  ) {
+  if (r.includes('v') || r.includes('ultra') || r.includes('shiny')) {
     return 'MH_SunpillarEtched'
   }
   if (r.includes('holo')) return 'MH_RegularHolo'
@@ -114,6 +111,8 @@ export function resolveSharedTexturesForFamily(
       ]
     case 'MH_Reverse':
       return [{ key: 'metal', filename: 'metal.png', url: metalTex }]
+    case 'MH_Radiant':
+      return [{ key: 'glitter', filename: 'glitter.png', url: glitterTex }]
     case 'MH_SunpillarEtched':
       return [
         { key: 'grain', filename: 'grain.png', url: grainTex },

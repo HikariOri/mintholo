@@ -8,11 +8,34 @@ import type { ZipFileEntry } from './zipWriter'
 export type ExportStage = 'idle' | 'fetching' | 'converting' | 'packaging' | 'done' | 'error'
 
 async function fetchAsBytes(url: string): Promise<Uint8Array> {
-  const res = await fetch(url, { mode: 'cors' })
-  if (!res.ok) {
-    throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`)
+  const isRemote = /^https?:\/\//i.test(url)
+  if (!isRemote) {
+    const res = await fetch(url)
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`)
+    }
+    return new Uint8Array(await res.arrayBuffer())
   }
-  return new Uint8Array(await res.arrayBuffer())
+
+  try {
+    const res = await fetch(url, { mode: 'cors', cache: 'no-store' })
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`)
+    }
+    return new Uint8Array(await res.arrayBuffer())
+  } catch (firstErr) {
+    // Retry with a cache-busting query param in case browser or CDN edge cached
+    // a non-CORS response from an earlier <img> load without an Origin header.
+    const sep = url.includes('?') ? '&' : '?'
+    const bustUrl = `${url}${sep}_mh_cors=1`
+    const res = await fetch(bustUrl, { mode: 'cors', cache: 'no-store' })
+    if (!res.ok) {
+      throw firstErr instanceof Error
+        ? firstErr
+        : new Error(`Failed to fetch ${url} (HTTP ${res.status})`)
+    }
+    return new Uint8Array(await res.arrayBuffer())
+  }
 }
 
 /**

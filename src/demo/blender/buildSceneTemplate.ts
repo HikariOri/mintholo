@@ -41,15 +41,34 @@ def parse_args():
     return parser.parse_args(argv)
 
 
-def resolve_base_dir():
+def resolve_base_dir(manifest_name="scene_manifest.json"):
+    # 1. Blender Scripting Text Editor (handles unsaved .blend where __file__ is "\\build_scene.py")
+    space = getattr(bpy.context, "space_data", None)
+    if space and getattr(space, "text", None):
+        fp = getattr(space.text, "filepath", "")
+        if fp:
+            resolved = os.path.abspath(bpy.path.abspath(fp))
+            if os.path.isfile(resolved):
+                return os.path.dirname(resolved)
+
+    # 2. Search open text datablocks for a real file next to scene_manifest.json
+    for txt in getattr(bpy.data, "texts", []):
+        fp = getattr(txt, "filepath", "")
+        if fp:
+            resolved = os.path.abspath(bpy.path.abspath(fp))
+            parent = os.path.dirname(resolved)
+            if os.path.isfile(os.path.join(parent, manifest_name)):
+                return parent
+
+    # 3. CLI / standard Python execution (__file__ points to an actual file on disk)
     try:
-        return os.path.dirname(os.path.abspath(__file__))
+        script_path = os.path.abspath(__file__)
+        if os.path.isfile(script_path):
+            return os.path.dirname(script_path)
     except NameError:
-        if bpy.context.space_data and getattr(bpy.context.space_data, "text", None):
-            fp = bpy.context.space_data.text.filepath
-            if fp:
-                return os.path.dirname(os.path.abspath(fp))
-        return os.getcwd()
+        pass
+
+    return os.getcwd()
 
 
 def clear_scene():
@@ -224,71 +243,88 @@ def build_front_material(base_dir, manifest):
         val_node.outputs[0].default_value = 0.75
         mask_socket = val_node.outputs[0]
 
-    # Optional Etched Foil -> Bump relief
+    # Optional Etched Foil -> Bump relief + etched luminance modulator
     foil_img = load_image(base_dir, tex.get("foil"), "Non-Color")
+    foil_socket = None
     if foil_img:
         foil_node = nt.nodes.new("ShaderNodeTexImage")
         foil_node.location = (-460, -300)
         foil_node.image = foil_img
         nt.links.new(tex_coord.outputs["UV"], foil_node.inputs["Vector"])
+        foil_socket = foil_node.outputs["Color"]
 
         bump = nt.nodes.new("ShaderNodeBump")
         bump.location = (220, -320)
-        bump.inputs["Strength"].default_value = params.get("foilBumpStrength", 0.2)
-        bump.inputs["Distance"].default_value = 0.0005
-        nt.links.new(foil_node.outputs["Color"], bump.inputs["Height"])
+        bump.inputs["Strength"].default_value = params.get("foilBumpStrength", 0.18)
+        bump.inputs["Distance"].default_value = 0.0004
+        nt.links.new(foil_socket, bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # View-dependent Rainbow Diffraction Grating
+    # View-angle Fresnel / Facing response so holo shimmers with tilt instead of flat painting
+    fresnel_map = nt.nodes.new("ShaderNodeMapRange")
+    fresnel_map.location = (-460, -440)
+    fresnel_map.inputs["From Min"].default_value = 0.0
+    fresnel_map.inputs["From Max"].default_value = 1.0
+    fresnel_map.inputs["To Min"].default_value = 0.25
+    fresnel_map.inputs["To Max"].default_value = 1.0
+    nt.links.new(layer_weight.outputs["Facing"], fresnel_map.inputs["Value"])
+
+    # Broad, smooth view-dependent rainbow diffraction grating (exact rotation, no zebra stripes)
     mapping = nt.nodes.new("ShaderNodeMapping")
-    mapping.location = (-460, -560)
+    mapping.location = (-460, -640)
     angle_rad = math.radians(params.get("rainbowAngleDeg", 133))
     mapping.inputs["Rotation"].default_value = (0.0, 0.0, angle_rad)
     nt.links.new(tex_coord.outputs["UV"], mapping.inputs["Vector"])
 
-    # Combine UV band + view reflection for live rainbow shift on tilt
+    # Scale Reflection contribution so rainbow glides smoothly across the card on tilt
+    refl_scale = nt.nodes.new("ShaderNodeVectorMath")
+    refl_scale.location = (-460, -820)
+    refl_scale.operation = "SCALE"
+    refl_scale.inputs["Scale"].default_value = 0.45
+    nt.links.new(tex_coord.outputs["Reflection"], refl_scale.inputs[0])
+
     vec_add = nt.nodes.new("ShaderNodeVectorMath")
-    vec_add.location = (-260, -560)
+    vec_add.location = (-260, -640)
     vec_add.operation = "ADD"
     nt.links.new(mapping.outputs["Vector"], vec_add.inputs[0])
-    nt.links.new(tex_coord.outputs["Reflection"], vec_add.inputs[1])
+    nt.links.new(refl_scale.outputs["Vector"], vec_add.inputs[1])
 
     wave = nt.nodes.new("ShaderNodeTexWave")
-    wave.location = (-60, -560)
+    wave.location = (-60, -640)
     wave.wave_type = "BANDS"
-    wave.bands_direction = "X" if family == "MH_RegularHolo" else "DIAGONAL"
-    wave.inputs["Scale"].default_value = 4.5 if family == "MH_RegularHolo" else 2.8
+    wave.bands_direction = "X"
+    wave.inputs["Scale"].default_value = 0.85 if family == "MH_RegularHolo" else 0.48
     wave.inputs["Distortion"].default_value = 0.0
     nt.links.new(vec_add.outputs["Vector"], wave.inputs["Vector"])
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.location = (130, -560)
+    ramp.location = (130, -640)
     cr = ramp.color_ramp
     cr.interpolation = "LINEAR"
     if params.get("goldTint"):
         stops = [
-            (0.0, (0.28, 0.18, 0.03, 1.0)),
-            (0.32, (0.88, 0.68, 0.22, 1.0)),
-            (0.55, (1.0, 0.94, 0.62, 1.0)),
-            (0.80, (0.78, 0.54, 0.14, 1.0)),
-            (1.0, (0.28, 0.18, 0.03, 1.0)),
+            (0.0, (0.35, 0.24, 0.05, 1.0)),
+            (0.32, (0.90, 0.72, 0.26, 1.0)),
+            (0.55, (1.0, 0.94, 0.66, 1.0)),
+            (0.80, (0.80, 0.58, 0.18, 1.0)),
+            (1.0, (0.35, 0.24, 0.05, 1.0)),
         ]
-    elif params.get("pastelRainbow"):
+    elif params.get("pastelRainbow") or family == "MH_Radiant":
         stops = [
-            (0.0, (0.95, 0.55, 0.72, 1.0)),
-            (0.25, (0.98, 0.88, 0.55, 1.0)),
-            (0.5, (0.55, 0.95, 0.78, 1.0)),
-            (0.75, (0.56, 0.78, 0.98, 1.0)),
-            (1.0, (0.82, 0.58, 0.96, 1.0)),
+            (0.0, (0.96, 0.62, 0.72, 1.0)),
+            (0.25, (0.98, 0.86, 0.60, 1.0)),
+            (0.5, (0.60, 0.94, 0.80, 1.0)),
+            (0.75, (0.62, 0.80, 0.98, 1.0)),
+            (1.0, (0.88, 0.64, 0.96, 1.0)),
         ]
     else:
         stops = [
-            (0.0, (0.97, 0.12, 0.26, 1.0)),
-            (0.2, (0.95, 0.86, 0.12, 1.0)),
-            (0.4, (0.14, 0.92, 0.54, 1.0)),
-            (0.6, (0.10, 0.74, 0.94, 1.0)),
-            (0.8, (0.74, 0.20, 0.95, 1.0)),
-            (1.0, (0.97, 0.12, 0.26, 1.0)),
+            (0.0, (0.95, 0.22, 0.34, 1.0)),
+            (0.2, (0.94, 0.86, 0.24, 1.0)),
+            (0.4, (0.24, 0.90, 0.58, 1.0)),
+            (0.6, (0.20, 0.76, 0.94, 1.0)),
+            (0.8, (0.76, 0.30, 0.94, 1.0)),
+            (1.0, (0.95, 0.22, 0.34, 1.0)),
         ]
     while len(cr.elements) > 2:
         cr.elements.remove(cr.elements[-1])
@@ -300,10 +336,80 @@ def build_front_material(base_dir, manifest):
     nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
 
     holo_color_socket = ramp.outputs["Color"]
-
-    # Optional Cosmos / Glitter texture modulation
     shared = tex.get("shared", {})
-    if family == "MH_Cosmos" and shared.get("cosmosBottom"):
+
+    # Family-specific optical pattern synthesis
+    if family == "MH_Radiant":
+        # Signature 45deg / -45deg Criss-Cross Diamond Lattice (matches radiant-holo.css)
+        diag_a_map = nt.nodes.new("ShaderNodeMapping")
+        diag_a_map.location = (-460, -1040)
+        diag_a_map.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(45.0))
+        nt.links.new(tex_coord.outputs["UV"], diag_a_map.inputs["Vector"])
+
+        diag_a_add = nt.nodes.new("ShaderNodeVectorMath")
+        diag_a_add.location = (-260, -1040)
+        diag_a_add.operation = "ADD"
+        nt.links.new(diag_a_map.outputs["Vector"], diag_a_add.inputs[0])
+        nt.links.new(refl_scale.outputs["Vector"], diag_a_add.inputs[1])
+
+        wave_a = nt.nodes.new("ShaderNodeTexWave")
+        wave_a.location = (-60, -1040)
+        wave_a.wave_type = "BANDS"
+        wave_a.bands_direction = "X"
+        wave_a.wave_profile = "TRI"
+        wave_a.inputs["Scale"].default_value = 1.75
+        nt.links.new(diag_a_add.outputs["Vector"], wave_a.inputs["Vector"])
+
+        diag_b_map = nt.nodes.new("ShaderNodeMapping")
+        diag_b_map.location = (-460, -1240)
+        diag_b_map.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-45.0))
+        nt.links.new(tex_coord.outputs["UV"], diag_b_map.inputs["Vector"])
+
+        diag_b_add = nt.nodes.new("ShaderNodeVectorMath")
+        diag_b_add.location = (-260, -1240)
+        diag_b_add.operation = "ADD"
+        nt.links.new(diag_b_map.outputs["Vector"], diag_b_add.inputs[0])
+        nt.links.new(refl_scale.outputs["Vector"], diag_b_add.inputs[1])
+
+        wave_b = nt.nodes.new("ShaderNodeTexWave")
+        wave_b.location = (-60, -1240)
+        wave_b.wave_type = "BANDS"
+        wave_b.bands_direction = "X"
+        wave_b.wave_profile = "TRI"
+        wave_b.inputs["Scale"].default_value = 1.75
+        nt.links.new(diag_b_add.outputs["Vector"], wave_b.inputs["Vector"])
+
+        # Combine +45 and -45 bands into crisp Radiant diamond highlights
+        diamond_mul = nt.nodes.new("ShaderNodeMath")
+        diamond_mul.location = (130, -1140)
+        diamond_mul.operation = "MULTIPLY"
+        nt.links.new(wave_a.outputs["Fac"], diamond_mul.inputs[0])
+        nt.links.new(wave_b.outputs["Fac"], diamond_mul.inputs[1])
+
+        # Tint base art softly with diamond lattice + pastel sheen
+        _, _, rad_a, rad_b, rad_res = create_color_mix(nt, "MULTIPLY", 0.72, (330, -900))
+        nt.links.new(holo_color_socket, rad_a)
+        nt.links.new(diamond_mul.outputs["Value"], rad_b)
+        holo_color_socket = rad_res
+
+        # Layer fine sparkling glitter (matches radiant-holo.css ::before)
+        if shared.get("glitter"):
+            g_img = load_image(base_dir, shared["glitter"], "sRGB")
+            if g_img:
+                g_map = nt.nodes.new("ShaderNodeMapping")
+                g_map.location = (-260, -1440)
+                g_map.inputs["Scale"].default_value = (6.5, 6.5, 1.0)
+                nt.links.new(tex_coord.outputs["UV"], g_map.inputs["Vector"])
+                g_tex = nt.nodes.new("ShaderNodeTexImage")
+                g_tex.location = (-40, -1440)
+                g_tex.image = g_img
+                nt.links.new(g_map.outputs["Vector"], g_tex.inputs["Vector"])
+                _, _, gl_a, gl_b, gl_res = create_color_mix(nt, "SCREEN", 0.55, (480, -900))
+                nt.links.new(holo_color_socket, gl_a)
+                nt.links.new(g_tex.outputs["Color"], gl_b)
+                holo_color_socket = gl_res
+
+    elif family == "MH_Cosmos" and shared.get("cosmosBottom"):
         c_img = load_image(base_dir, shared["cosmosBottom"], "sRGB")
         if c_img:
             c_tex = nt.nodes.new("ShaderNodeTexImage")
@@ -320,7 +426,7 @@ def build_front_material(base_dir, manifest):
         if g_img:
             g_map = nt.nodes.new("ShaderNodeMapping")
             g_map.location = (-260, -820)
-            g_map.inputs["Scale"].default_value = (4.0, 4.0, 1.0)
+            g_map.inputs["Scale"].default_value = (5.0, 5.0, 1.0)
             nt.links.new(tex_coord.outputs["UV"], g_map.inputs["Vector"])
             g_tex = nt.nodes.new("ShaderNodeTexImage")
             g_tex.location = (-40, -820)
@@ -331,40 +437,74 @@ def build_front_material(base_dir, manifest):
             nt.links.new(g_tex.outputs["Color"], mix_b)
             holo_color_socket = mix_res
 
-    # Blend Base Art + Masked Holographic Rainbow
-    blend_mode = "ADD" if family in ("MH_RegularHolo", "MH_Cosmos") else "OVERLAY"
-    _, base_fac, base_a, base_b, base_res = create_color_mix(nt, blend_mode, None, (330, 180))
+    # Modulate holo mask by Fresnel (and etched foil luminance if present) so card art stays crisp
+    effective_mask = mask_socket
+    if foil_socket is not None:
+        foil_boost = nt.nodes.new("ShaderNodeMapRange")
+        foil_boost.location = (-160, -180)
+        foil_boost.inputs["From Min"].default_value = 0.0
+        foil_boost.inputs["From Max"].default_value = 1.0
+        foil_boost.inputs["To Min"].default_value = 0.35
+        foil_boost.inputs["To Max"].default_value = 1.0
+        nt.links.new(foil_socket, foil_boost.inputs["Value"])
 
-    # Mask * intensity factor so holo modulates gracefully on foil regions
+        mask_foil = nt.nodes.new("ShaderNodeMath")
+        mask_foil.location = (20, -120)
+        mask_foil.operation = "MULTIPLY"
+        nt.links.new(effective_mask, mask_foil.inputs[0])
+        nt.links.new(foil_boost.outputs["Result"], mask_foil.inputs[1])
+        effective_mask = mask_foil.outputs["Value"]
+
+    mask_fresnel = nt.nodes.new("ShaderNodeMath")
+    mask_fresnel.location = (120, 40)
+    mask_fresnel.operation = "MULTIPLY"
+    nt.links.new(effective_mask, mask_fresnel.inputs[0])
+    nt.links.new(fresnel_map.outputs["Result"], mask_fresnel.inputs[1])
+
+    # Blend Base Art + Subtle Masked Holographic Sheen (keep original card artwork rich & readable)
+    blend_mode = "SCREEN" if family in ("MH_RegularHolo", "MH_Cosmos", "MH_Radiant") else "OVERLAY"
+    _, base_fac, base_a, base_b, base_res = create_color_mix(nt, blend_mode, None, (340, 200))
+
+    base_strength = 0.24 if family == "MH_Radiant" else 0.28
     mask_scale = nt.nodes.new("ShaderNodeMath")
     mask_scale.operation = "MULTIPLY"
-    mask_scale.location = (110, 120)
-    mask_scale.inputs[1].default_value = min(1.0, 0.55 * params.get("holoIntensity", 1.0))
-    nt.links.new(mask_socket, mask_scale.inputs[0])
+    mask_scale.location = (200, 180)
+    mask_scale.inputs[1].default_value = min(1.0, base_strength * params.get("holoIntensity", 1.0))
+    nt.links.new(mask_fresnel.outputs["Value"], mask_scale.inputs[0])
 
     nt.links.new(mask_scale.outputs["Value"], base_fac)
     nt.links.new(front_node.outputs["Color"], base_a)
     nt.links.new(holo_color_socket, base_b)
     nt.links.new(base_res, bsdf.inputs["Base Color"])
 
-    # Metallic driven by Alpha Mask
+    # Metallic driven by Alpha Mask (keep text/foil balanced so it doesn't turn black under dark env)
     metal_mul = nt.nodes.new("ShaderNodeMath")
     metal_mul.operation = "MULTIPLY"
     metal_mul.location = (220, -40)
-    metal_mul.inputs[1].default_value = params.get("metallic", 0.82)
-    nt.links.new(mask_socket, metal_mul.inputs[0])
+    metal_mul.inputs[1].default_value = min(0.75, params.get("metallic", 0.65))
+    nt.links.new(effective_mask, metal_mul.inputs[0])
     nt.links.new(metal_mul.outputs["Value"], bsdf.inputs["Metallic"])
 
-    # Subtle iridescent emission on masked foil regions so it pops in EEVEE & Cycles
+    # Roughness contrast: glossy foil (0.14) vs matte printed border/art (0.42)
+    rough_map = nt.nodes.new("ShaderNodeMapRange")
+    rough_map.location = (330, -100)
+    rough_map.inputs["From Min"].default_value = 0.0
+    rough_map.inputs["From Max"].default_value = 1.0
+    rough_map.inputs["To Min"].default_value = 0.42
+    rough_map.inputs["To Max"].default_value = 0.14
+    nt.links.new(effective_mask, rough_map.inputs["Value"])
+    nt.links.new(rough_map.outputs["Result"], bsdf.inputs["Roughness"])
+
+    # Subtle iridescent sheen emission strictly gated by mask * foil * fresnel
     em_color = get_bsdf_input(bsdf, ["Emission Color", "Emission"])
     em_str = get_bsdf_input(bsdf, ["Emission Strength"])
     if em_color is not None and em_str is not None:
         nt.links.new(holo_color_socket, em_color)
         em_mul = nt.nodes.new("ShaderNodeMath")
         em_mul.operation = "MULTIPLY"
-        em_mul.location = (330, -160)
-        em_mul.inputs[1].default_value = 0.22 * params.get("holoIntensity", 1.0)
-        nt.links.new(mask_socket, em_mul.inputs[0])
+        em_mul.location = (330, -240)
+        em_mul.inputs[1].default_value = 0.12 * params.get("holoIntensity", 1.0)
+        nt.links.new(mask_fresnel.outputs["Value"], em_mul.inputs[0])
         nt.links.new(em_mul.outputs["Value"], em_str)
 
     return mat
@@ -481,6 +621,9 @@ def main():
     card_obj.data.materials.append(build_edge_material(manifest))
 
     setup_studio(card_obj, manifest)
+
+    for obj in bpy.context.scene.objects:
+        obj.select_set(False)
 
     if args.pack:
         bpy.ops.file.pack_all()
