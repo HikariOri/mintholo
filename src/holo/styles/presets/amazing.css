@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Preset: amazing
+   Amazing Rare: vivid prismatic glitter explosion with textured metallic
+   sparkle and bright iridescent splash beyond the frame.
+   ========================================================================== */
+
+.mh-card[data-preset='amazing'] .mh-card__shine {
+  background-image:
+    var(--foil-grain),
+    var(--cosmos-tex),
+    repeating-linear-gradient(
+      -32deg,
+      rgba(255, 82, 132, 0.92) 0%,
+      rgba(255, 214, 70, 0.92) 14%,
+      rgba(74, 242, 161, 0.92) 28%,
+      rgba(64, 212, 255, 0.92) 42%,
+      rgba(176, 120, 255, 0.92) 56%,
+      rgba(255, 82, 132, 0.92) 70%
+    );
+
+  background-blend-mode: soft-light, screen, color-dodge;
+  background-size:
+    140px 140px,
+    240px 240px,
+    360% 360%;
+  background-position:
+    calc(var(--bg-x) * 0.6) calc(var(--bg-y) * 0.6),
+    calc(var(--bg-x) * 1.45) calc(var(--bg-y) * 1.45),
+    calc(var(--bg-x) * 1.7) calc(var(--bg-y) * 1.7);
+
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc((var(--pointer-from-center) * 0.35) + 0.68))
+    contrast(2.05)
+    saturate(1.55);
+}
+
+.mh-card[data-preset='amazing'] .mh-card__shine::after {
+  background-image:
+    var(--foil-grain),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      rgba(255, 255, 255, 0.85) 6%,
+      rgba(255, 180, 240, 0.4) 30%,
+      transparent 70%
+    );
+  background-size: 110px 110px, 160% 160%;
+  background-position:
+    calc((100% - var(--bg-x)) * 1.6) calc((100% - var(--bg-y)) * 1.6),
+    var(--pointer-x) var(--pointer-y);
+  mix-blend-mode: plus-lighter;
+  opacity: 0.72;
+}

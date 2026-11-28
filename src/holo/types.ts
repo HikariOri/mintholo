@@ -7,6 +7,12 @@ export type HoloPreset =
   | 'cosmos'
   | 'gold'
   | 'radiant'
+  | 'amazing'
+  | 'v-regular'
+  | 'v-full-art'
+  | 'v-star'
+  | 'rainbow'
+  | 'shiny'
 
 export interface SpringConfig {
   /** Spring stiffness (higher = snappier). Default: 180 */

@@ -1,4 +1,5 @@
 import type { HoloPreset, HoloShowcaseLabels } from '../../holo'
+import type { PokeSectionId } from '../data/pokeCards'
 
 export type Locale = 'en' | 'zh' | 'ja'
 
@@ -75,4 +76,14 @@ export interface LocaleDictionary {
   }
   presets: Record<HoloPreset, { label: string; badge: string; description: string }>
   cards: Record<string, LocalizedCardCopy>
+  poke: {
+    tabPokemon: string
+    tabOriginals: string
+    searchPlaceholder: string
+    searchResults: string
+    clearSearch: string
+    noResults: string
+    cardsUnit: string
+    sections: Record<PokeSectionId, { title: string; description: string }>
+  }
 }

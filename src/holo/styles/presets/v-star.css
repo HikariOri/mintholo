@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Preset: v-star
+   VStar: luminous pastel-pearl diagonal sheen with gentle sky/lavender/gold
+   iridescence and delicate etched highlight.
+   ========================================================================== */
+
+.mh-card[data-preset='v-star'] .mh-card__shine {
+  background-image:
+    var(--foil-grain),
+    repeating-linear-gradient(
+      125deg,
+      rgba(248, 250, 252, 0.3) 0%,
+      rgba(186, 230, 253, 0.85) 8%,
+      rgba(233, 213, 255, 0.85) 16%,
+      rgba(254, 240, 138, 0.85) 24%,
+      rgba(167, 243, 208, 0.85) 32%,
+      rgba(248, 250, 252, 0.3) 40%
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      rgba(255, 255, 255, 0.92) 8%,
+      rgba(196, 181, 253, 0.32) 38%,
+      rgba(15, 23, 42, 0.55) 95%
+    );
+
+  background-blend-mode: soft-light, color-dodge, multiply;
+  background-size:
+    160px 160px,
+    360% 360%,
+    170% 170%;
+  background-position:
+    calc(var(--bg-x) * 0.5) calc(var(--bg-y) * 0.5),
+    calc(var(--bg-x) * 1.5) calc(var(--bg-y) * 1.5),
+    var(--pointer-x) var(--pointer-y);
+
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc((var(--pointer-from-center) * 0.25) + 0.72))
+    contrast(1.65)
+    saturate(1.25);
+}
+
+.mh-card[data-preset='v-star'] .mh-card__shine::after {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 4%,
+    rgba(186, 230, 253, 0.45) 8%,
+    transparent 15%
+  );
+  background-size: 280% 280%;
+  background-position:
+    calc((100% - var(--bg-x)) * 1.45) calc((100% - var(--bg-y)) * 1.45);
+  mix-blend-mode: screen;
+  opacity: 0.65;
+}

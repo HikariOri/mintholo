@@ -17,42 +17,6 @@ export interface DemoCardData {
   techniqueNote: string
 }
 
-export const PRESET_META: Record<
-  HoloPreset,
-  { label: string; badge: string; description: string }
-> = {
-  basic: {
-    label: 'Basic Satin',
-    badge: 'Satin Coat',
-    description: 'Clean laminated finish with a soft diagonal specular sweep.',
-  },
-  prism: {
-    label: 'Prism Grating',
-    badge: 'Holo Rare',
-    description: 'Dual opposing rainbow diffraction gratings + foil micro-grain.',
-  },
-  reverse: {
-    label: 'Reverse Holo',
-    badge: 'Alpha Mask',
-    description: 'Safari-safe Alpha PNG mask confines metallic foil to the frame.',
-  },
-  cosmos: {
-    label: 'Cosmos Galaxy',
-    badge: 'Cosmos Foil',
-    description: 'Counter-scrolling dual starfield planes over nebula gradients.',
-  },
-  gold: {
-    label: 'Secret Gold',
-    badge: 'Etched Gold',
-    description: 'Obsidian-gold metallic sheen with guilloché alpha etch mask.',
-  },
-  radiant: {
-    label: 'Radiant Diamond',
-    badge: 'Radiant',
-    description: 'Intersecting ±45° diamond prism bars with chrome cross-flash.',
-  },
-}
-
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
 export const DEMO_CARDS: DemoCardData[] = [

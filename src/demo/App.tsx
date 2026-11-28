@@ -5,20 +5,36 @@ import type { HoloPreset } from '../holo'
 import { CardBack, CardFront } from './components/CardFace'
 import { Gallery } from './components/Gallery'
 import { PlaygroundBar } from './components/PlaygroundBar'
+import { PokeCardBack, PokeCardFace, PokeGallery } from './components/PokeGallery'
 import { DEMO_CARDS } from './data/cards'
 import type { DemoCardData } from './data/cards'
 import { DEFAULT_PLAYGROUND_SETTINGS } from './data/playground'
 import type { PlaygroundSettings } from './data/playground'
+import { POKE_SHOWCASE_CARD } from './data/pokeCards'
+import type { PokeCardItem } from './data/pokeCards'
 import { LOCALE_OPTIONS } from './i18n/translations'
 import { useI18n } from './i18n/useI18n'
 
-const HERO_PRESETS: HoloPreset[] = ['prism', 'cosmos', 'gold', 'reverse', 'radiant', 'basic']
+type CollectionTab = 'pokemon' | 'originals'
+
+const HERO_PRESETS: HoloPreset[] = [
+  'gold',
+  'prism',
+  'cosmos',
+  'rainbow',
+  'radiant',
+  'v-full-art',
+  'reverse',
+  'shiny',
+]
 
 export function App() {
   const { locale, setLocale, t } = useI18n()
+  const [collection, setCollection] = useState<CollectionTab>('pokemon')
   const [settings, setSettings] = useState<PlaygroundSettings>(DEFAULT_PLAYGROUND_SETTINGS)
-  const [selectedCard, setSelectedCard] = useState<DemoCardData | null>(null)
-  const [heroPreset, setHeroPreset] = useState<HoloPreset>('prism')
+  const [selectedOriginal, setSelectedOriginal] = useState<DemoCardData | null>(null)
+  const [selectedPoke, setSelectedPoke] = useState<PokeCardItem | null>(null)
+  const [heroPreset, setHeroPreset] = useState<HoloPreset>('gold')
   const [heroFlipped, setHeroFlipped] = useState(false)
 
   const { status: gyroStatus, requestPermission } = useGyroscope(false)
@@ -34,13 +50,22 @@ export function App() {
     }
   }, [settings.gyroscope, requestPermission])
 
-  const heroCard = DEMO_CARDS[0]
-  const showcasePreset = selectedCard
+  const heroOriginal = DEMO_CARDS[0]
+  const showcaseOpen = selectedOriginal !== null || selectedPoke !== null
+
+  const activeShowcasePreset: HoloPreset = selectedPoke
     ? settings.presetOverride === 'default'
-      ? selectedCard.preset
+      ? selectedPoke.preset
       : settings.presetOverride
-    : 'prism'
-  const selectedCopy = selectedCard ? (t.cards[selectedCard.id] ?? selectedCard) : null
+    : selectedOriginal
+      ? settings.presetOverride === 'default'
+        ? selectedOriginal.preset
+        : settings.presetOverride
+      : 'prism'
+
+  const selectedOriginalCopy = selectedOriginal
+    ? (t.cards[selectedOriginal.id] ?? selectedOriginal)
+    : null
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#07090e] text-slate-100">
@@ -117,7 +142,7 @@ export function App() {
 
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
         {/* Hero Stage */}
-        <section className="grid grid-cols-1 items-center gap-10 pb-16 lg:grid-cols-12 lg:gap-12">
+        <section className="grid grid-cols-1 items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
               <Layers size={13} />
@@ -148,7 +173,7 @@ export function App() {
                       key={preset}
                       type="button"
                       onClick={() => setHeroPreset(preset)}
-                      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                         active
                           ? 'border-emerald-400/60 bg-emerald-400/18 text-emerald-200'
                           : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.08]'
@@ -177,8 +202,14 @@ export function App() {
             <div className="relative w-full max-w-[310px]">
               <HoloCard
                 preset={heroPreset}
-                front={<CardFront card={heroCard} />}
-                back={<CardBack />}
+                front={
+                  collection === 'pokemon' ? (
+                    <PokeCardFace card={POKE_SHOWCASE_CARD} />
+                  ) : (
+                    <CardFront card={heroOriginal} />
+                  )
+                }
+                back={collection === 'pokemon' ? <PokeCardBack /> : <CardBack />}
                 maskUrl={
                   heroPreset === 'reverse'
                     ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
@@ -237,17 +268,62 @@ export function App() {
                 {t.gallery.subtitleAfter}
               </p>
             </div>
-            <div className="font-mono text-xs text-slate-400">
-              {DEMO_CARDS.length} {t.gallery.countSuffix}
+
+            {/* Collection Switcher Tabs */}
+            <div
+              role="tablist"
+              aria-label="Card collections"
+              className="inline-flex rounded-full border border-white/12 bg-white/[0.04] p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={collection === 'pokemon'}
+                onClick={() => setCollection('pokemon')}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  collection === 'pokemon'
+                    ? 'bg-emerald-400/20 text-emerald-200 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {t.poke.tabPokemon}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={collection === 'originals'}
+                onClick={() => setCollection('originals')}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  collection === 'originals'
+                    ? 'bg-emerald-400/20 text-emerald-200 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {t.poke.tabOriginals}
+              </button>
             </div>
           </div>
 
-          <Gallery
-            cards={DEMO_CARDS}
-            settings={settings}
-            selectedCardId={selectedCard?.id ?? null}
-            onSelectCard={setSelectedCard}
-          />
+          {collection === 'pokemon' ? (
+            <PokeGallery
+              settings={settings}
+              selectedCardId={selectedPoke?.id ?? null}
+              onSelectCard={(card) => {
+                setSelectedOriginal(null)
+                setSelectedPoke(card)
+              }}
+            />
+          ) : (
+            <Gallery
+              cards={DEMO_CARDS}
+              settings={settings}
+              selectedCardId={selectedOriginal?.id ?? null}
+              onSelectCard={(card) => {
+                setSelectedPoke(null)
+                setSelectedOriginal(card)
+              }}
+            />
+          )}
         </section>
       </main>
 
@@ -264,16 +340,30 @@ export function App() {
 
       {/* Shared-Element Fullscreen Showcase Modal */}
       <HoloShowcase
-        open={selectedCard !== null}
-        layoutId={selectedCard ? `mintholo-card-${selectedCard.id}` : 'mintholo-empty'}
-        onClose={() => setSelectedCard(null)}
+        open={showcaseOpen}
+        layoutId={
+          selectedPoke
+            ? `mintholo-poke-${selectedPoke.id}`
+            : selectedOriginal
+              ? `mintholo-card-${selectedOriginal.id}`
+              : 'mintholo-empty'
+        }
+        onClose={() => {
+          setSelectedPoke(null)
+          setSelectedOriginal(null)
+        }}
         labels={t.showcase}
         cardProps={{
-          preset: showcasePreset,
-          front: selectedCard ? <CardFront card={selectedCard} /> : null,
-          back: <CardBack />,
-          maskUrl:
-            selectedCard && settings.useMask ? selectedCard.maskUrl : undefined,
+          preset: activeShowcasePreset,
+          front: selectedPoke ? (
+            <PokeCardFace card={selectedPoke} />
+          ) : selectedOriginal ? (
+            <CardFront card={selectedOriginal} />
+          ) : null,
+          back: selectedPoke ? <PokeCardBack /> : <CardBack />,
+          maskUrl: settings.useMask
+            ? (selectedPoke?.maskUrl ?? selectedOriginal?.maskUrl)
+            : undefined,
           maxTilt: Math.max(settings.maxTilt, 24),
           spring: settings.spring,
           glare: settings.glare,
@@ -281,18 +371,31 @@ export function App() {
           gyroscope: settings.gyroscope,
         }}
         caption={
-          selectedCard &&
-          selectedCopy && (
+          selectedPoke ? (
             <div className="space-y-1">
               <div className="flex items-center justify-center gap-2">
-                <span className="text-base font-bold text-white">{selectedCopy.name}</span>
+                <span className="text-base font-bold text-white">{selectedPoke.name}</span>
                 <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
-                  {t.presets[showcasePreset].label}
+                  {t.presets[activeShowcasePreset].label}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">{selectedCopy.techniqueNote}</p>
+              <p className="font-mono text-xs text-slate-400">
+                {selectedPoke.set.toUpperCase()} #{selectedPoke.number} · {selectedPoke.rarity}
+              </p>
             </div>
-          )
+          ) : selectedOriginal && selectedOriginalCopy ? (
+            <div className="space-y-1">
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-base font-bold text-white">
+                  {selectedOriginalCopy.name}
+                </span>
+                <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
+                  {t.presets[activeShowcasePreset].label}
+                </span>
+              </div>
+              <p className="text-xs text-slate-400">{selectedOriginalCopy.techniqueNote}</p>
+            </div>
+          ) : null
         }
       />
     </div>

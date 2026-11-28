@@ -18,8 +18,14 @@ const PRESET_OPTIONS: Array<HoloPreset | 'default'> = [
   'prism',
   'reverse',
   'cosmos',
-  'gold',
+  'amazing',
   'radiant',
+  'v-regular',
+  'v-full-art',
+  'v-star',
+  'rainbow',
+  'gold',
+  'shiny',
 ]
 
 export function PlaygroundBar({
