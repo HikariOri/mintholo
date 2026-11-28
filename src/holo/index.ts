@@ -15,9 +15,14 @@ import './styles/presets/shiny.css'
 export { HoloCard } from './components/HoloCard'
 export { HoloShowcase } from './components/HoloShowcase'
 export { useCardTilt } from './hooks/useCardTilt'
-export { useGyroscope } from './hooks/useGyroscope'
+export {
+  requestGyroPermission,
+  resetGyroBaseline,
+  useGyroscope,
+} from './hooks/useGyroscope'
 export type {
   HoloCardProps,
+  HoloClipVariant,
   HoloPreset,
   HoloShowcaseLabels,
   HoloShowcaseProps,

@@ -1,6 +1,12 @@
 import { Globe, Layers, MousePointerClick, Sparkles, Zap } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { HoloCard, HoloShowcase, useGyroscope } from '../holo'
+import {
+  HoloCard,
+  HoloShowcase,
+  requestGyroPermission,
+  resetGyroBaseline,
+  useGyroscope,
+} from '../holo'
 import type { HoloPreset } from '../holo'
 import { CardBack, CardFront } from './components/CardFace'
 import { Gallery } from './components/Gallery'
@@ -52,18 +58,26 @@ export function App() {
   const [heroPreset, setHeroPreset] = useState<HoloPreset>('gold')
   const [heroFlipped, setHeroFlipped] = useState(false)
 
-  const { status: gyroStatus, requestPermission } = useGyroscope(false)
+  const { status: gyroStatus } = useGyroscope(false)
 
   const handleToggleGyro = useCallback(async () => {
     if (settings.gyroscope) {
       setSettings((prev) => ({ ...prev, gyroscope: false }))
       return
     }
-    const result = await requestPermission()
+    const result = await requestGyroPermission()
     if (result === 'granted') {
+      resetGyroBaseline()
       setSettings((prev) => ({ ...prev, gyroscope: true }))
     }
-  }, [settings.gyroscope, requestPermission])
+  }, [settings.gyroscope])
+
+  const triggerMobileGyroOnGesture = useCallback(() => {
+    if (gyroStatus === 'prompt') {
+      void requestGyroPermission()
+    }
+    resetGyroBaseline()
+  }, [gyroStatus])
 
   const heroOriginal = DEMO_CARDS[0]
   const showcaseOpen = selectedOriginal !== null || selectedPoke !== null
@@ -335,6 +349,7 @@ export function App() {
               settings={settings}
               selectedCardId={selectedPoke?.id ?? null}
               onSelectCard={(card) => {
+                triggerMobileGyroOnGesture()
                 setSelectedOriginal(null)
                 setSelectedPoke(card)
               }}
@@ -345,6 +360,7 @@ export function App() {
               settings={settings}
               selectedCardId={selectedOriginal?.id ?? null}
               onSelectCard={(card) => {
+                triggerMobileGyroOnGesture()
                 setSelectedPoke(null)
                 setSelectedOriginal(card)
               }}
@@ -393,6 +409,10 @@ export function App() {
         labels={t.showcase}
         cardProps={{
           preset: activeShowcasePreset,
+          clipVariant:
+            selectedPoke && settings.presetOverride === 'default'
+              ? selectedPoke.clipVariant
+              : 'none',
           front: selectedPoke ? (
             <PokeCardFace card={selectedPoke} />
           ) : selectedOriginal ? (
@@ -402,11 +422,11 @@ export function App() {
           maskUrl: settings.useMask
             ? (selectedPoke?.maskUrl ?? selectedOriginal?.maskUrl)
             : undefined,
-          maxTilt: Math.max(settings.maxTilt, 24),
+          maxTilt: Math.max(settings.maxTilt, 20),
           spring: settings.spring,
           glare: settings.glare,
           shineIntensity: settings.shineIntensity,
-          gyroscope: settings.gyroscope,
+          gyroscope: true,
         }}
         caption={
           selectedPoke ? (

@@ -1,68 +1,138 @@
 /* ==========================================================================
-   Preset: cosmos
-   Galaxy Cosmos Holo: dual parallax starfield & bokeh texture layers over
-   deep cyan-violet-magenta nebula spectrum that twinkles as you tilt.
+   Preset: cosmos (Galaxy / Cosmos Holofoil — aligned with pokemon-cards-css)
+   3 authentic stacked cosmos starfield planes (bottom, middle, top) with
+   color-burn / lighten / multiply parallax over rainbow bands.
    ========================================================================== */
 
+.mh-card[data-preset='cosmos'][data-clip='basic'] .mh-card__shine,
+.mh-card[data-preset='cosmos'][data-clip='basic'] .mh-card__glare::after {
+  clip-path: var(--clip);
+}
+
+.mh-card[data-preset='cosmos'][data-clip='stage'] .mh-card__shine,
+.mh-card[data-preset='cosmos'][data-clip='stage'] .mh-card__glare::after {
+  clip-path: var(--clip-stage);
+}
+
+.mh-card[data-preset='cosmos'][data-clip='trainer'] .mh-card__shine,
+.mh-card[data-preset='cosmos'][data-clip='trainer'] .mh-card__glare::after {
+  clip-path: var(--clip-trainer);
+}
+
 .mh-card[data-preset='cosmos'] .mh-card__shine {
+  --space: 4%;
+
   background-image:
-    var(--cosmos-tex),
+    url('../../assets/textures/cosmos-bottom.png'),
     repeating-linear-gradient(
       82deg,
-      hsl(200, 92%, 62%) 0%,
-      hsl(265, 86%, 68%) 16%,
-      hsl(318, 90%, 66%) 32%,
-      hsl(168, 92%, 58%) 48%,
-      hsl(200, 92%, 62%) 64%
+      hsl(53, 65%, 60%) calc(var(--space) * 1),
+      hsl(93, 56%, 50%) calc(var(--space) * 2),
+      hsl(176, 54%, 49%) calc(var(--space) * 3),
+      hsl(228, 59%, 55%) calc(var(--space) * 4),
+      hsl(283, 60%, 55%) calc(var(--space) * 5),
+      hsl(326, 59%, 51%) calc(var(--space) * 6),
+      hsl(326, 59%, 51%) calc(var(--space) * 7),
+      hsl(283, 60%, 55%) calc(var(--space) * 8),
+      hsl(228, 59%, 55%) calc(var(--space) * 9),
+      hsl(176, 54%, 49%) calc(var(--space) * 10),
+      hsl(93, 56%, 50%) calc(var(--space) * 11),
+      hsl(53, 65%, 60%) calc(var(--space) * 12)
     ),
     radial-gradient(
       farthest-corner circle at var(--pointer-x) var(--pointer-y),
-      rgba(255, 255, 255, 0.7) 5%,
-      rgba(56, 189, 248, 0.35) 35%,
-      rgba(15, 23, 42, 0.85) 95%
+      hsla(180, 100%, 89%, 0.5) 5%,
+      hsla(180, 14%, 57%, 0.3) 40%,
+      hsl(0, 0%, 0%) 130%
     );
 
-  background-blend-mode: color-dodge, multiply, screen;
-  background-size:
-    280px 280px,
-    380% 380%,
-    180% 180%;
+  background-blend-mode: color-burn, multiply;
   background-position:
-    calc(var(--bg-x) * 1.35) calc(var(--bg-y) * 1.35),
-    calc(var(--bg-x) * 1.65) calc(var(--bg-y) * 1.65),
-    var(--pointer-x) var(--pointer-y);
-
+    center center,
+    calc(10% + (var(--pointer-from-left) * 80%)) calc(10% + (var(--pointer-from-top) * 80%)),
+    center center;
+  background-size: cover, 400% 900%, cover;
+  filter: brightness(1) contrast(1) saturate(0.8);
   mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.4) + 0.65))
-    contrast(1.75)
-    saturate(1.45);
 }
 
-/* Counter-scrolling second starfield plane for deep parallax twinkle */
-.mh-card[data-preset='cosmos'] .mh-card__shine::after {
+.mh-card[data-preset='cosmos'] .mh-card__shine::before {
+  content: '';
+  z-index: 2;
   background-image:
-    var(--cosmos-tex),
-    linear-gradient(
-      135deg,
-      rgba(56, 189, 248, 0.55),
-      rgba(192, 132, 252, 0.55),
-      rgba(45, 212, 191, 0.55)
+    url('../../assets/textures/cosmos-middle-trans.png'),
+    repeating-linear-gradient(
+      82deg,
+      hsl(53, 65%, 60%) calc(var(--space) * 1),
+      hsl(93, 56%, 50%) calc(var(--space) * 2),
+      hsl(176, 54%, 49%) calc(var(--space) * 3),
+      hsl(228, 59%, 55%) calc(var(--space) * 4),
+      hsl(283, 60%, 55%) calc(var(--space) * 5),
+      hsl(326, 59%, 51%) calc(var(--space) * 6),
+      hsl(326, 59%, 51%) calc(var(--space) * 7),
+      hsl(283, 60%, 55%) calc(var(--space) * 8),
+      hsl(228, 59%, 55%) calc(var(--space) * 9),
+      hsl(176, 54%, 49%) calc(var(--space) * 10),
+      hsl(93, 56%, 50%) calc(var(--space) * 11),
+      hsl(53, 65%, 60%) calc(var(--space) * 12)
     );
-  background-blend-mode: multiply;
-  background-size: 210px 210px, 240% 240%;
+  background-blend-mode: lighten, multiply;
   background-position:
-    calc((100% - var(--bg-x)) * 1.8) calc((100% - var(--bg-y)) * 1.8),
-    calc(var(--bg-x) * 1.2) calc(var(--bg-y) * 1.2);
-  mix-blend-mode: plus-lighter;
-  opacity: 0.85;
+    center center,
+    calc(15% + (var(--pointer-from-left) * 70%)) calc(15% + (var(--pointer-from-top) * 70%));
+  background-size: cover, 400% 900%;
+  filter: brightness(1.25) contrast(1.75) saturate(0.8);
+  mix-blend-mode: overlay;
+}
+
+.mh-card[data-preset='cosmos'] .mh-card__shine::after {
+  content: '';
+  z-index: 3;
+  background-image:
+    url('../../assets/textures/cosmos-top-trans.png'),
+    repeating-linear-gradient(
+      82deg,
+      hsl(53, 65%, 60%) calc(var(--space) * 1),
+      hsl(93, 56%, 50%) calc(var(--space) * 2),
+      hsl(176, 54%, 49%) calc(var(--space) * 3),
+      hsl(228, 59%, 55%) calc(var(--space) * 4),
+      hsl(283, 60%, 55%) calc(var(--space) * 5),
+      hsl(326, 59%, 51%) calc(var(--space) * 6),
+      hsl(326, 59%, 51%) calc(var(--space) * 7),
+      hsl(283, 60%, 55%) calc(var(--space) * 8),
+      hsl(228, 59%, 55%) calc(var(--space) * 9),
+      hsl(176, 54%, 49%) calc(var(--space) * 10),
+      hsl(93, 56%, 50%) calc(var(--space) * 11),
+      hsl(53, 65%, 60%) calc(var(--space) * 12)
+    );
+  background-blend-mode: multiply, multiply;
+  background-position:
+    center center,
+    calc(20% + (var(--pointer-from-left) * 60%)) calc(20% + (var(--pointer-from-top) * 60%));
+  background-size: cover, 400% 900%;
+  filter: brightness(1.25) contrast(1.75) saturate(0.8);
+  mix-blend-mode: multiply;
 }
 
 .mh-card[data-preset='cosmos'] .mh-card__glare {
   background-image: radial-gradient(
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    rgba(224, 242, 254, 0.8) 6%,
-    rgba(192, 132, 252, 0.25) 30%,
-    rgba(6, 10, 22, 0.6) 90%
+    hsla(204, 100%, 95%, 0.8) 5%,
+    hsla(250, 15%, 20%, 1) 150%
   );
+  filter: brightness(0.75) contrast(2) saturate(2);
   mix-blend-mode: overlay;
+  opacity: calc(var(--card-opacity) * (0.25 + var(--pointer-from-center)));
+}
+
+.mh-card[data-preset='cosmos'] .mh-card__glare::after {
+  content: '';
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsl(280, 100%, 96%) 5%,
+    hsl(0, 0%, 10%) 60%
+  );
+  filter: brightness(0.75) contrast(2.5) saturate(2);
+  mix-blend-mode: soft-light;
+  opacity: calc(1 - var(--pointer-from-top) * 0.75);
 }

@@ -1,4 +1,4 @@
-import type { HoloPreset } from '../../holo'
+import type { HoloClipVariant, HoloPreset } from '../../holo'
 import rawCards from './poke-cards.json'
 
 export interface RawPokeCard {
@@ -19,6 +19,7 @@ export interface RawPokeCard {
 export interface PokeCardItem extends RawPokeCard {
   preset: HoloPreset
   sectionId: PokeSectionId
+  clipVariant: HoloClipVariant
   isReverse?: boolean
   maskUrl?: string
 }
@@ -55,16 +56,42 @@ export const POKE_CARD_BACK_URL =
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 const allRaw = rawCards as RawPokeCard[]
 
+function resolveClipVariant(c: RawPokeCard, preset: HoloPreset): HoloClipVariant {
+  if (
+    preset !== 'prism' &&
+    preset !== 'cosmos' &&
+    preset !== 'reverse' &&
+    preset !== 'radiant' &&
+    preset !== 'amazing' &&
+    preset !== 'shiny'
+  ) {
+    return 'none'
+  }
+  // Full-art Shiny V / VMAX don't clip to small art window
+  const subs = (c.subtypes ?? []).map((s) => s.toLowerCase())
+  if (subs.includes('v') || subs.includes('vmax') || subs.includes('vstar')) {
+    return 'none'
+  }
+  if (c.supertype.toLowerCase() === 'trainer' || subs.includes('supporter') || subs.includes('item')) {
+    return 'trainer'
+  }
+  if (subs.some((s) => s.startsWith('stage'))) {
+    return 'stage'
+  }
+  return 'basic'
+}
+
 function tagCards(
   slice: RawPokeCard[],
   sectionId: PokeSectionId,
   preset: HoloPreset,
-  opts?: { isReverse?: boolean; maskPath?: string },
+  opts?: { isReverse?: boolean; maskPath?: string; noClip?: boolean },
 ): PokeCardItem[] {
   return slice.map((c) => ({
     ...c,
     sectionId,
     preset,
+    clipVariant: opts?.noClip ? 'none' : resolveClipVariant(c, preset),
     isReverse: opts?.isReverse,
     maskUrl: opts?.maskPath ? asset(opts.maskPath) : undefined,
   }))
@@ -74,7 +101,7 @@ export const POKE_SHOWCASE_CARD: PokeCardItem = {
   ...allRaw[0],
   sectionId: 'gold',
   preset: 'gold',
-  maskUrl: asset('masks/gold-etch.png'),
+  clipVariant: 'none',
 }
 
 export const POKE_SECTIONS: PokeSection[] = [
@@ -90,7 +117,7 @@ export const POKE_SECTIONS: PokeSection[] = [
       [...allRaw.slice(4, 7), ...allRaw.slice(70, 76)],
       'reverse',
       'reverse',
-      { isReverse: true, maskPath: 'masks/reverse-frame.png' },
+      { isReverse: true },
     ),
   },
   {
@@ -116,7 +143,7 @@ export const POKE_SECTIONS: PokeSection[] = [
   {
     id: 'trainer-gallery-holo',
     preset: 'prism',
-    cards: tagCards(allRaw.slice(19, 22), 'trainer-gallery-holo', 'prism'),
+    cards: tagCards(allRaw.slice(19, 22), 'trainer-gallery-holo', 'prism', { noClip: true }),
   },
   {
     id: 'v',
@@ -162,9 +189,7 @@ export const POKE_SECTIONS: PokeSection[] = [
   {
     id: 'gold',
     preset: 'gold',
-    cards: tagCards(allRaw.slice(58, 64), 'gold', 'gold', {
-      maskPath: 'masks/gold-etch.png',
-    }),
+    cards: tagCards(allRaw.slice(58, 64), 'gold', 'gold'),
   },
   {
     id: 'trainer-gallery-v',

@@ -1,82 +1,116 @@
 /* ==========================================================================
-   Preset: prism
-   Classic full-spectrum rainbow diffraction grating with opposing dual-layer
-   interference and micro-grain foil sparkle (inspired by pokemon-cards-css)
+   Preset: prism (Regular Holo — aligned with pokemon-cards-css regular-holo)
+   1px scanlines + opposing vertical 90deg light beams + luminosity spotlight
+   + artwork-window clip-path support (basic / stage / trainer)
    ========================================================================== */
 
+.mh-card[data-preset='prism'][data-clip='basic'] .mh-card__shine,
+.mh-card[data-preset='prism'][data-clip='basic'] .mh-card__glare::after {
+  clip-path: var(--clip);
+}
+
+.mh-card[data-preset='prism'][data-clip='stage'] .mh-card__shine,
+.mh-card[data-preset='prism'][data-clip='stage'] .mh-card__glare::after {
+  clip-path: var(--clip-stage);
+}
+
+.mh-card[data-preset='prism'][data-clip='trainer'] .mh-card__shine,
+.mh-card[data-preset='prism'][data-clip='trainer'] .mh-card__glare::after {
+  clip-path: var(--clip-trainer);
+}
+
 .mh-card[data-preset='prism'] .mh-card__shine {
-  --prism-angle: 122deg;
-  --prism-step: 5.5%;
+  --scanlines-space: 1px;
+  --scanlines-light: #666;
+  --scanlines-dark: #000;
+  --bars: 3%;
+  --bar-color: hsla(0, 0%, 70%, 1);
+  --bar-bg: hsla(0, 0%, 0%, 1);
 
   background-image:
-    var(--foil-grain),
     repeating-linear-gradient(
-      0deg,
-      rgba(255, 108, 128, 0.9) calc(var(--prism-step) * 1),
-      rgba(255, 224, 92, 0.9) calc(var(--prism-step) * 2),
-      rgba(104, 255, 182, 0.9) calc(var(--prism-step) * 3),
-      rgba(86, 226, 255, 0.9) calc(var(--prism-step) * 4),
-      rgba(154, 134, 255, 0.9) calc(var(--prism-step) * 5),
-      rgba(255, 118, 228, 0.9) calc(var(--prism-step) * 6),
-      rgba(255, 108, 128, 0.9) calc(var(--prism-step) * 7)
+      110deg,
+      var(--violet), var(--blue), var(--green), var(--yellow), var(--red),
+      var(--violet), var(--blue), var(--green), var(--yellow), var(--red),
+      var(--violet), var(--blue), var(--green), var(--yellow), var(--red)
     ),
     repeating-linear-gradient(
-      var(--prism-angle),
-      #0e152e 0%,
-      hsl(180, 14%, 58%) 3.8%,
-      hsl(180, 32%, 68%) 4.6%,
-      hsl(180, 14%, 58%) 5.4%,
-      #0e152e 10%,
-      #0e152e 12%
-    ),
-    radial-gradient(
-      farthest-corner circle at var(--pointer-x) var(--pointer-y),
-      rgba(0, 0, 0, 0.08) 12%,
-      rgba(0, 0, 0, 0.24) 24%,
-      rgba(0, 0, 0, 0.72) 115%
+      90deg,
+      var(--scanlines-dark) 0px,
+      var(--scanlines-dark) calc(var(--scanlines-space) * 2),
+      var(--scanlines-light) calc(var(--scanlines-space) * 2),
+      var(--scanlines-light) calc(var(--scanlines-space) * 4)
     );
 
-  background-blend-mode: soft-light, hue, hard-light, multiply;
-  background-size:
-    180px 180px,
-    200% 700%,
-    300% 300%,
-    200% 200%;
   background-position:
-    calc(var(--bg-x) * 0.6) calc(var(--bg-y) * 0.6),
-    0% calc(var(--bg-y) * 1.45),
-    calc(var(--bg-x) * 1.25) calc(var(--bg-y) * 1.25),
-    var(--bg-x) var(--bg-y);
-
+    calc(((50% - var(--background-x)) * 2.6) + 50%)
+    calc(((50% - var(--background-y)) * 3.5) + 50%),
+    center center;
+  background-size: 400% 400%, cover;
+  background-blend-mode: overlay;
+  filter: brightness(1.1) contrast(1.1) saturate(1.2);
   mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.35) + 0.58))
-    contrast(2.1)
-    saturate(1.35);
+}
+
+.mh-card[data-preset='prism'] .mh-card__shine::before {
+  content: '';
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--bar-bg) calc(var(--bars) * 2),
+      var(--bar-color) calc(var(--bars) * 3),
+      var(--bar-bg) calc(var(--bars) * 3.5),
+      var(--bar-color) calc(var(--bars) * 4),
+      var(--bar-bg) calc(var(--bars) * 5),
+      var(--bar-bg) calc(var(--bars) * 14)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--bar-bg) calc(var(--bars) * 2),
+      var(--bar-color) calc(var(--bars) * 3),
+      var(--bar-bg) calc(var(--bars) * 3.5),
+      var(--bar-color) calc(var(--bars) * 4),
+      var(--bar-bg) calc(var(--bars) * 5),
+      var(--bar-bg) calc(var(--bars) * 10)
+    );
+
+  background-position:
+    calc((((50% - var(--background-x)) * 1.65) + 50%) + (var(--background-y) * 0.5)) var(--background-x),
+    calc((((50% - var(--background-x)) * -0.9) + 50%) - (var(--background-y) * 0.75)) var(--background-y);
+  background-size: 200% 200%, 200% 200%;
+  background-blend-mode: screen;
+  filter: brightness(1.15) contrast(1.1);
+  mix-blend-mode: hard-light;
 }
 
 .mh-card[data-preset='prism'] .mh-card__shine::after {
-  background-image:
-    repeating-linear-gradient(
-      calc(var(--prism-angle) * -1),
-      #0e152e 0%,
-      rgba(120, 255, 220, 0.45) 4%,
-      rgba(255, 160, 235, 0.45) 5.5%,
-      #0e152e 11%
-    );
-  background-size: 360% 360%;
-  background-position:
-    calc((100% - var(--bg-x)) * 1.35)
-    calc((100% - var(--bg-y)) * 1.35);
-  mix-blend-mode: exclusion;
-  opacity: 0.6;
+  content: '';
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 90%, 0.8) 0%,
+    hsla(0, 0%, 78%, 0.1) 25%,
+    hsl(0, 0%, 0%) 90%
+  );
+  background-position: center center;
+  background-size: cover;
+  mix-blend-mode: luminosity;
+  filter: brightness(0.6) contrast(4);
 }
 
 .mh-card[data-preset='prism'] .mh-card__glare {
+  opacity: calc(var(--card-opacity) * 0.8);
+  filter: brightness(0.8) contrast(1.5);
+  mix-blend-mode: overlay;
+}
+
+.mh-card[data-preset='prism'] .mh-card__glare::after {
+  content: '';
   background-image: radial-gradient(
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    rgba(255, 255, 255, 0.85) 8%,
-    rgba(190, 255, 240, 0.38) 26%,
-    rgba(12, 18, 32, 0.58) 92%
+    hsl(180, 100%, 95%) 5%,
+    hsla(0, 0%, 39%, 0.25) 55%,
+    hsla(0, 0%, 0%, 0.36) 110%
   );
   mix-blend-mode: overlay;
+  filter: brightness(0.6) contrast(3);
 }

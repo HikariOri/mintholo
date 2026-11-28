@@ -1,66 +1,77 @@
 /* ==========================================================================
-   Preset: reverse
-   Reverse Holo: metallic brushed holographic sheen constrained by an
-   Alpha-channel PNG mask (--foil-mask), keeping the inner art window crisp
-   while the outer frame & lower body gleam like etched silver-mint foil.
+   Preset: reverse (Reverse Holo — aligned with pokemon-cards-css)
+   Inverted artwork-window clip-path (or Alpha PNG mask) keeps artwork crisp
+   while metallic foil shimmers across the border & lower card body.
    ========================================================================== */
 
-.mh-card[data-preset='reverse'] .mh-card__shine {
-  background-image:
-    var(--foil-grain),
-    radial-gradient(
-      circle at var(--pointer-x) var(--pointer-y),
-      rgba(255, 255, 255, 0.95) 6%,
-      rgba(167, 243, 208, 0.55) 28%,
-      rgba(45, 212, 191, 0.25) 54%,
-      rgba(15, 23, 42, 0.82) 100%
-    ),
-    repeating-linear-gradient(
-      115deg,
-      rgba(110, 231, 183, 0.55) 0%,
-      rgba(125, 211, 252, 0.55) 14%,
-      rgba(244, 114, 182, 0.45) 28%,
-      rgba(253, 224, 71, 0.5) 42%,
-      rgba(110, 231, 183, 0.55) 56%
-    );
-
-  background-blend-mode: soft-light, multiply, color-dodge;
-  background-size:
-    150px 150px,
-    180% 180%,
-    320% 320%;
-  background-position:
-    calc(var(--bg-x) * 0.4) calc(var(--bg-y) * 0.4),
-    var(--pointer-x) var(--pointer-y),
-    calc(var(--bg-x) * 1.6) calc(var(--bg-y) * 1.6);
-
-  mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.3) + 0.72))
-    contrast(1.85)
-    saturate(1.25);
+.mh-card[data-preset='reverse'][data-clip='basic'] .mh-card__shine {
+  clip-path: var(--clip-invert);
+}
+.mh-card[data-preset='reverse'][data-clip='stage'] .mh-card__shine {
+  clip-path: var(--clip-stage-invert);
+}
+.mh-card[data-preset='reverse'][data-clip='trainer'] .mh-card__shine {
+  clip-path: var(--clip-trainer-invert);
 }
 
-.mh-card[data-preset='reverse'] .mh-card__shine::before {
-  background-image: linear-gradient(
-    -48deg,
-    transparent 34%,
-    rgba(255, 255, 255, 0.75) 48%,
-    rgba(167, 243, 208, 0.8) 51%,
-    transparent 64%
-  );
-  background-size: 260% 260%;
+.mh-card[data-preset='reverse'][data-clip='basic'] .mh-card__glare::after {
+  clip-path: var(--clip);
+}
+.mh-card[data-preset='reverse'][data-clip='stage'] .mh-card__glare::after {
+  clip-path: var(--clip-stage);
+}
+.mh-card[data-preset='reverse'][data-clip='trainer'] .mh-card__glare::after {
+  clip-path: var(--clip-trainer);
+}
+
+.mh-card[data-preset='reverse'] .mh-card__shine {
+  --foil-brightness: 0.65;
+  background-image:
+    radial-gradient(
+      circle at var(--pointer-x) var(--pointer-y),
+      #fff 5%,
+      #000 50%,
+      #fff 80%
+    ),
+    linear-gradient(
+      -45deg,
+      #000 15%,
+      #fff,
+      #000 85%
+    ),
+    url('../../assets/textures/metal.png');
+
+  background-blend-mode: soft-light, difference;
+  background-size: 120% 120%, 200% 200%, 40% auto;
   background-position:
-    calc((100% - var(--bg-x)) * 1.45)
-    calc((100% - var(--bg-y)) * 1.45);
-  mix-blend-mode: screen;
-  opacity: 0.75;
+    center center,
+    calc(100% * var(--pointer-from-left)) calc(100% * var(--pointer-from-top)),
+    center center;
+
+  filter: brightness(var(--foil-brightness)) contrast(1.5) saturate(1);
+  mix-blend-mode: color-dodge;
+  opacity: calc(((1.45 * var(--card-opacity)) - (var(--pointer-from-center) * 0.65)) * var(--shine-intensity));
 }
 
 .mh-card[data-preset='reverse'] .mh-card__glare {
+  opacity: var(--card-opacity);
   background-image: radial-gradient(
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    rgba(235, 255, 248, 0.72) 8%,
-    rgba(255, 255, 255, 0.22) 32%,
-    rgba(0, 0, 0, 0.45) 88%
+    hsla(0, 0%, 100%, 0.8) 10%,
+    hsla(0, 0%, 100%, 0.5) 20%,
+    hsla(0, 0%, 0%, 0.75) 90%
   );
+  filter: brightness(0.7) contrast(1.5);
+}
+
+.mh-card[data-preset='reverse'] .mh-card__glare::after {
+  content: '';
+  opacity: var(--card-opacity);
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsl(0, 0%, 100%) 10%,
+    hsla(0, 0%, 100%, 0.5) 20%,
+    hsla(0, 0%, 0%, 0.5) 120%
+  );
+  filter: brightness(1) contrast(1.5);
 }

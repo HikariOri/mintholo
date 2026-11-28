@@ -1,55 +1,88 @@
 /* ==========================================================================
-   Preset: v-star
-   VStar: luminous pastel-pearl diagonal sheen with gentle sky/lavender/gold
-   iridescence and delicate etched highlight.
+   Preset: v-star (VStar — aligned with pokemon-cards-css v-star)
+   ancient.png etched foil + opposing diagonal sunpillar + pastel hard-light
    ========================================================================== */
 
-.mh-card[data-preset='v-star'] .mh-card__shine {
+.mh-card[data-preset='v-star'] .mh-card__shine,
+.mh-card[data-preset='v-star'] .mh-card__shine::after {
+  --space: 5%;
+  --angle: 133deg;
+  --foil: url('../../assets/textures/ancient.png');
+  --imgsize: 18% 15%;
+
   background-image:
-    var(--foil-grain),
+    var(--foil),
     repeating-linear-gradient(
-      125deg,
-      rgba(248, 250, 252, 0.3) 0%,
-      rgba(186, 230, 253, 0.85) 8%,
-      rgba(233, 213, 255, 0.85) 16%,
-      rgba(254, 240, 138, 0.85) 24%,
-      rgba(167, 243, 208, 0.85) 32%,
-      rgba(248, 250, 252, 0.3) 40%
+      0deg,
+      var(--sunpillar-clr-1) calc(var(--space) * 1),
+      var(--sunpillar-clr-2) calc(var(--space) * 2),
+      var(--sunpillar-clr-3) calc(var(--space) * 3),
+      var(--sunpillar-clr-4) calc(var(--space) * 4),
+      var(--sunpillar-clr-5) calc(var(--space) * 5),
+      var(--sunpillar-clr-6) calc(var(--space) * 6),
+      var(--sunpillar-clr-1) calc(var(--space) * 7)
+    ),
+    repeating-linear-gradient(
+      var(--angle),
+      #0e152e 0%,
+      hsl(180, 10%, 60%) 3.8%,
+      hsl(180, 29%, 66%) 4.5%,
+      hsl(180, 10%, 60%) 5.2%,
+      #0e152e 10%,
+      #0e152e 12%
     ),
     radial-gradient(
       farthest-corner circle at var(--pointer-x) var(--pointer-y),
-      rgba(255, 255, 255, 0.92) 8%,
-      rgba(196, 181, 253, 0.32) 38%,
-      rgba(15, 23, 42, 0.55) 95%
+      hsla(0, 0%, 0%, 0.1) 12%,
+      hsla(0, 0%, 0%, 0.15) 20%,
+      hsla(0, 0%, 0%, 0.25) 120%
     );
 
-  background-blend-mode: soft-light, color-dodge, multiply;
-  background-size:
-    160px 160px,
-    360% 360%,
-    170% 170%;
+  background-blend-mode: exclusion, hue, hard-light;
+  background-size: var(--imgsize), 200% 700%, 300% 100%, 200% 100%;
   background-position:
-    calc(var(--bg-x) * 0.5) calc(var(--bg-y) * 0.5),
-    calc(var(--bg-x) * 1.5) calc(var(--bg-y) * 1.5),
-    var(--pointer-x) var(--pointer-y);
+    center center,
+    0% var(--background-y),
+    var(--background-x) var(--background-y),
+    var(--background-x) var(--background-y);
 
+  filter: brightness(calc((var(--pointer-from-center) * 0.25) + 0.35)) contrast(1.8) saturate(1.75);
   mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.25) + 0.72))
-    contrast(1.65)
-    saturate(1.25);
+}
+
+.mh-card[data-preset='v-star'] .mh-card__shine::before {
+  content: '';
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(190, 7%, 80%, 0.75) 0%,
+    hsla(260, 7%, 50%, 0.25) 45%,
+    hsl(310, 7%, 50%) 120%
+  );
+  mix-blend-mode: hard-light;
+  z-index: 2;
+  opacity: 0.75;
 }
 
 .mh-card[data-preset='v-star'] .mh-card__shine::after {
-  background-image: repeating-linear-gradient(
-    -55deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.55) 4%,
-    rgba(186, 230, 253, 0.45) 8%,
-    transparent 15%
-  );
-  background-size: 280% 280%;
+  content: '';
+  background-size: var(--imgsize), 200% 400%, 195% 100%, 200% 100%;
   background-position:
-    calc((100% - var(--bg-x)) * 1.45) calc((100% - var(--bg-y)) * 1.45);
-  mix-blend-mode: screen;
-  opacity: 0.65;
+    center center,
+    0% var(--background-y),
+    calc(var(--background-x) * -1) calc(var(--background-y) * -1),
+    var(--background-x) var(--background-y);
+  filter: brightness(calc((var(--pointer-from-center) * 0.75) + 0.5)) contrast(1.5) saturate(1.5);
+  mix-blend-mode: exclusion;
+}
+
+.mh-card[data-preset='v-star'] .mh-card__glare {
+  filter: brightness(0.55) contrast(2);
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsl(195, 90%, 90%) 5%,
+    hsl(300, 3%, 60%) 60%,
+    hsl(350, 0%, 15%) 150%
+  );
+  mix-blend-mode: hard-light;
+  opacity: calc(var(--card-opacity) * (var(--pointer-from-center) * 0.75));
 }

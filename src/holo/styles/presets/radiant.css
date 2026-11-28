@@ -1,62 +1,135 @@
 /* ==========================================================================
-   Preset: radiant
-   Radiant Criss-Cross Diamond Prism: intersecting +45deg / -45deg diffraction
-   bars with electric mint, magenta, and chrome specular cross-flashes.
+   Preset: radiant (Radiant Holofoil — aligned with pokemon-cards-css)
+   Stepped ±45deg criss-cross diamond prism bars + trainerbg etched texture +
+   glitter sparkle layer + clipped art-window inner prism.
    ========================================================================== */
 
+.mh-card[data-preset='radiant'][data-clip='basic'] .mh-card__shine {
+  clip-path: var(--clip-borders);
+}
+
+.mh-card[data-preset='radiant'][data-clip='basic'] .mh-card__shine::after {
+  clip-path: var(--clip);
+}
+
 .mh-card[data-preset='radiant'] .mh-card__shine {
+  --barwidth: 1.2%;
+  --space: 200px;
+  --foil: url('../../assets/textures/trainerbg.png');
+  --imgsize: 25% auto;
+
   background-image:
-    var(--foil-grain),
+    radial-gradient(
+      farthest-corner ellipse
+        at calc((var(--pointer-x) * 0.5) + 25%) calc((var(--pointer-y) * 0.5) + 25%),
+      hsl(0, 0%, 95%) 20%,
+      var(--card-glow) 130%
+    ),
     repeating-linear-gradient(
       45deg,
-      rgba(12, 18, 28, 0.9) 0%,
-      rgba(52, 211, 153, 0.85) 3.5%,
-      rgba(244, 114, 182, 0.85) 7%,
-      rgba(56, 189, 248, 0.85) 10.5%,
-      rgba(12, 18, 28, 0.9) 14%
+      hsl(0, 0%, 10%) 0%,
+      hsl(0, 0%, 10%) var(--barwidth),
+      hsl(0, 0%, 20%) calc(var(--barwidth) + 0.01%),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 2),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 2 + 0.01%),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 3),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 3 + 0.01%),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 4),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 4 + 0.01%),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 5),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 5 + 0.01%),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 6),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 6 + 0.01%),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 7),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 7 + 0.01%),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 8),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 8 + 0.01%),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 9),
+      hsl(0, 0%, 0%) calc(var(--barwidth) * 9 + 0.01%),
+      hsl(0, 0%, 0%) calc(var(--barwidth) * 10)
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(12, 18, 28, 0.85) 0%,
-      rgba(255, 255, 255, 0.7) 3%,
-      rgba(167, 243, 208, 0.8) 6%,
-      rgba(192, 132, 252, 0.8) 9%,
-      rgba(12, 18, 28, 0.85) 13%
+      hsl(0, 0%, 10%) 0%,
+      hsl(0, 0%, 10%) var(--barwidth),
+      hsl(0, 0%, 20%) calc(var(--barwidth) + 0.01%),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 2),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 2 + 0.01%),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 3),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 3 + 0.01%),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 4),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 4 + 0.01%),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 5),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 5 + 0.01%),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 6),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 6 + 0.01%),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 7),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 7 + 0.01%),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 8),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 8 + 0.01%),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 9),
+      hsl(0, 0%, 0%) calc(var(--barwidth) * 9 + 0.01%),
+      hsl(0, 0%, 0%) calc(var(--barwidth) * 10)
     );
 
-  background-blend-mode: soft-light, screen, exclusion;
-  background-size:
-    160px 160px,
-    300% 300%,
-    300% 300%;
+  background-size: cover, 210% 210%, 210% 210%;
   background-position:
-    calc(var(--bg-x) * 0.5) calc(var(--bg-y) * 0.5),
-    calc(var(--bg-x) * 1.8) calc(var(--bg-y) * 1.8),
-    calc((100% - var(--bg-x)) * 1.8) calc(var(--bg-y) * 1.8);
-
+    center,
+    calc(((var(--background-x) - 50%) * 1.5) + 50%) calc(((var(--background-y) - 50%) * 1.5) + 50%),
+    calc(((var(--background-x) - 50%) * 1.5) + 50%) calc(((var(--background-y) - 50%) * 1.5) + 50%);
+  background-blend-mode: exclusion, darken, color-dodge;
+  filter: brightness(0.5) contrast(2) saturate(1.75);
   mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.38) + 0.6))
-    contrast(2.15)
-    saturate(1.35);
+}
+
+.mh-card[data-preset='radiant'] .mh-card__shine::before {
+  content: '';
+  z-index: 2;
+  background-image:
+    var(--glitter),
+    radial-gradient(
+      farthest-corner ellipse
+        at calc((var(--pointer-x) * 0.5) + 25%) calc((var(--pointer-y) * 0.5) + 25%),
+      hsla(0, 0%, 58%, 0.8) 10%,
+      hsla(0, 0%, 20%, 0.9) 20%,
+      hsla(0, 0%, 20%, 0.5) 50%
+    );
+  background-position: center;
+  background-size: 15% 15%, 350% 350%;
+  background-blend-mode: color-dodge;
+  mix-blend-mode: overlay;
+  filter: brightness(0.66) contrast(2) saturate(0.5);
 }
 
 .mh-card[data-preset='radiant'] .mh-card__shine::after {
-  background-image: radial-gradient(
-    farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    rgba(255, 255, 255, 0.9) 4%,
-    rgba(52, 211, 153, 0.45) 22%,
-    transparent 62%
-  );
-  mix-blend-mode: screen;
-  opacity: 0.72;
+  content: '';
+  background-image:
+    var(--foil),
+    repeating-linear-gradient(
+      55deg,
+      hsl(3, 95%, 85%) calc(var(--space) * 1),
+      hsl(207, 100%, 84%) calc(var(--space) * 2),
+      hsl(29, 100%, 85%) calc(var(--space) * 3),
+      hsl(160, 100%, 86%) calc(var(--space) * 4),
+      hsl(309, 94%, 87%) calc(var(--space) * 5),
+      hsl(188, 95%, 85%) calc(var(--space) * 6),
+      hsl(3, 95%, 85%) calc(var(--space) * 7)
+    );
+  background-size: var(--imgsize), 400% 100%;
+  background-position:
+    center,
+    calc(((var(--background-x) - 50%) * -2.5) + 50%) calc(((var(--background-y) - 50%) * -2.5) + 50%);
+  filter: brightness(0.6) contrast(3) saturate(2);
+  mix-blend-mode: color-dodge;
+  background-blend-mode: difference;
 }
 
 .mh-card[data-preset='radiant'] .mh-card__glare {
   background-image: radial-gradient(
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    rgba(255, 255, 255, 0.9) 6%,
-    rgba(167, 243, 208, 0.35) 24%,
-    rgba(8, 12, 22, 0.58) 88%
+    hsla(0, 0%, 100%, 0.33) 0%,
+    hsl(0, 0%, 25%) 110%
   );
-  mix-blend-mode: overlay;
+  filter: brightness(1) contrast(1.5);
+  mix-blend-mode: hard-light;
 }

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { RotateCw, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { resetGyroBaseline } from '../hooks/useGyroscope'
 import type { HoloShowcaseLabels, HoloShowcaseProps } from '../types'
 import { HoloCard } from './HoloCard'
 
@@ -25,6 +26,11 @@ function ShowcaseDialog({
   const [glareEnabled, setGlareEnabled] = useState(cardProps.glare ?? true)
 
   const t = { ...DEFAULT_LABELS, ...labels }
+
+  // Calibrate mobile gyroscope baseline on open
+  useEffect(() => {
+    resetGyroBaseline()
+  }, [])
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -52,34 +58,46 @@ function ShowcaseDialog({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.24 }}
+        transition={{ duration: 0.28 }}
         onClick={onClose}
       />
 
       <div className="mh-showcase__stage" onClick={onClose}>
-        <div
+        {/* Signature pokemon-cards-css 360deg spring spin pop-in */}
+        <motion.div
           className="mh-showcase__card-wrap"
+          style={{ perspective: 1000 }}
+          initial={{ scale: 0.72, rotateY: -360, opacity: 0.6 }}
+          animate={{ scale: 1, rotateY: 0, opacity: 1 }}
+          exit={{ scale: 0.82, opacity: 0 }}
+          transition={{
+            type: 'spring',
+            stiffness: 115,
+            damping: 20,
+            mass: 1,
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           <HoloCard
             {...cardProps}
             layoutId={layoutId}
             active
+            gyroscope
             flipped={flipped}
             glare={glareEnabled}
-            maxTilt={Math.max(cardProps.maxTilt ?? 18, 24)}
+            maxTilt={Math.max(cardProps.maxTilt ?? 16, 20)}
             onDoubleClick={() => {
               if (cardProps.back) setFlipped((prev) => !prev)
             }}
           />
-        </div>
+        </motion.div>
 
         <motion.div
           className="mh-showcase__hud"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 10 }}
-          transition={{ duration: 0.22, delay: 0.06 }}
+          transition={{ duration: 0.25, delay: 0.1 }}
           onClick={(e) => e.stopPropagation()}
         >
           {caption && <div className="mh-showcase__caption">{caption}</div>}

@@ -5,9 +5,9 @@ import { useCardTilt } from '../hooks/useCardTilt'
 import type { HoloCardProps, SpringConfig } from '../types'
 
 const DEFAULT_SPRING: SpringConfig = {
-  stiffness: 180,
-  damping: 22,
-  mass: 0.8,
+  stiffness: 120,
+  damping: 20,
+  mass: 1,
 }
 
 export function HoloCard({
@@ -16,7 +16,8 @@ export function HoloCard({
   back,
   maskUrl,
   foilTextureUrl,
-  maxTilt = 18,
+  clipVariant = 'none',
+  maxTilt = 16,
   scaleOnHover = 1.03,
   spring = DEFAULT_SPRING,
   flipped = false,
@@ -47,7 +48,7 @@ export function HoloCard({
     aspectRatio,
     '--shine-intensity': shineIntensity,
     ...(maskUrl ? { '--foil-mask': `url("${maskUrl}")` } : {}),
-    ...(foilTextureUrl ? { '--foil-texture': `url("${foilTextureUrl}")` } : {}),
+    ...(foilTextureUrl ? { '--foil': `url("${foilTextureUrl}")` } : {}),
   }
 
   return (
@@ -55,10 +56,11 @@ export function HoloCard({
       ref={cardRef}
       layoutId={layoutId}
       transition={{
-        layout: { type: 'spring', stiffness: 280, damping: 30, mass: 0.9 },
+        layout: { type: 'spring', stiffness: 210, damping: 28, mass: 1 },
       }}
       className={`mh-card ${className}`.trim()}
       data-preset={preset}
+      data-clip={clipVariant}
       data-active={active ? 'true' : 'false'}
       data-interacting="false"
       data-flipped={flipped ? 'true' : 'false'}

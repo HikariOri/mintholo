@@ -14,20 +14,32 @@ export interface UseCardTiltOptions {
 }
 
 const DEFAULT_SPRING: SpringConfig = {
-  stiffness: 180,
-  damping: 22,
-  mass: 0.8,
+  stiffness: 120,
+  damping: 20,
+  mass: 1,
 }
 
 function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v))
 }
 
+function adjust(
+  value: number,
+  fromMin: number,
+  fromMax: number,
+  toMin: number,
+  toMax: number,
+) {
+  return toMin + ((toMax - toMin) * (value - fromMin)) / (fromMax - fromMin)
+}
+
 /**
- * Zero-re-render 60fps spring physics hook for 3D holographic cards.
+ * Zero-re-render 60fps spring physics hook aligned with pokemon-cards-css.
  * Pointer/gyroscope coordinates flow:
  *   Input -> MotionValue -> useSpring -> Direct CSS custom property mutations.
- * React never re-renders during pointer movement.
+ * Rotation uses pokemon-cards-css convention:
+ *   --rotate-x drives rotateY (negative on right -> pushes pressed side inward)
+ *   --rotate-y drives rotateX (positive on bottom -> pushes pressed side inward)
  */
 export function useCardTilt(
   cardRef: RefObject<HTMLDivElement | null>,
@@ -43,7 +55,8 @@ export function useCardTilt(
   } = options
 
   const reducedMotionRef = useRef(false)
-  const interactingRef = useRef(false)
+  const pointerActiveRef = useRef(false)
+  const leaveTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return
@@ -59,6 +72,14 @@ export function useCardTilt(
     return () => mq.removeEventListener('change', sync)
   }, [cardRef])
 
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current)
+      }
+    }
+  }, [])
+
   // Raw target motion values
   const rawRotateX = useMotionValue(0)
   const rawRotateY = useMotionValue(0)
@@ -66,13 +87,13 @@ export function useCardTilt(
   const rawPointerY = useMotionValue(50)
   const rawBgX = useMotionValue(50)
   const rawBgY = useMotionValue(50)
-  const rawOpacity = useMotionValue(active ? 0.65 : 0)
+  const rawOpacity = useMotionValue(active ? 0.85 : 0)
   const rawScale = useMotionValue(1)
 
   const springConfig = {
     stiffness: spring.stiffness,
     damping: spring.damping,
-    mass: spring.mass ?? 0.8,
+    mass: spring.mass ?? 1,
   }
 
   // Spring-interpolated motion values
@@ -82,13 +103,13 @@ export function useCardTilt(
   const pointerY = useSpring(rawPointerY, springConfig)
   const bgX = useSpring(rawBgX, springConfig)
   const bgY = useSpring(rawBgY, springConfig)
-  const opacity = useSpring(rawOpacity, { stiffness: 220, damping: 28 })
-  const scale = useSpring(rawScale, { stiffness: 260, damping: 24 })
+  const opacity = useSpring(rawOpacity, { stiffness: 110, damping: 22 })
+  const scale = useSpring(rawScale, { stiffness: 160, damping: 24 })
 
-  // Sync active resting state without re-render churn
+  // Keep active focused card gently illuminated even before pointer movement
   useEffect(() => {
-    if (!interactingRef.current) {
-      rawOpacity.set(active ? 0.55 : 0)
+    if (!pointerActiveRef.current) {
+      rawOpacity.set(active ? 0.75 : 0)
     }
   }, [active, rawOpacity])
 
@@ -119,10 +140,14 @@ export function useCardTilt(
       pointerX.on('change', writePointerDerived),
       pointerY.on('change', writePointerDerived),
       bgX.on('change', (v) => {
-        cardRef.current?.style.setProperty('--bg-x', `${v.toFixed(2)}%`)
+        const val = `${v.toFixed(2)}%`
+        cardRef.current?.style.setProperty('--bg-x', val)
+        cardRef.current?.style.setProperty('--background-x', val)
       }),
       bgY.on('change', (v) => {
-        cardRef.current?.style.setProperty('--bg-y', `${v.toFixed(2)}%`)
+        const val = `${v.toFixed(2)}%`
+        cardRef.current?.style.setProperty('--bg-y', val)
+        cardRef.current?.style.setProperty('--background-y', val)
       }),
       opacity.on('change', (v) => {
         cardRef.current?.style.setProperty('--card-opacity', clamp(v, 0, 1).toFixed(4))
@@ -137,26 +162,26 @@ export function useCardTilt(
     }
   }, [cardRef, rotateX, rotateY, pointerX, pointerY, bgX, bgY, opacity, scale])
 
-  const applyNormalized = useCallback(
-    (nx: number, ny: number, lift: boolean) => {
+  const applyPercent = useCallback(
+    (percentX: number, percentY: number, lift: boolean) => {
       if (disabled || reducedMotionRef.current) return
-      const cx = clamp(nx, 0, 1)
-      const cy = clamp(ny, 0, 1)
+      const px = clamp(percentX, 0, 100)
+      const py = clamp(percentY, 0, 100)
 
-      // Offset from center in [-1, 1]
-      const dx = (cx - 0.5) * 2
-      const dy = (cy - 0.5) * 2
+      const centerX = (px - 50) / 50 // [-1, 1]
+      const centerY = (py - 50) / 50 // [-1, 1]
 
-      // Tilt card toward cursor naturally (top edge tilts back, right edge tilts right)
-      rawRotateX.set(-dy * maxTilt)
-      rawRotateY.set(dx * maxTilt)
+      // Exact pokemon-cards-css tactile press-inward rotation:
+      // rotateY(var(--rotate-x)) rotateX(var(--rotate-y))
+      rawRotateX.set(-centerX * maxTilt)
+      rawRotateY.set(centerY * maxTilt)
 
-      rawPointerX.set(cx * 100)
-      rawPointerY.set(cy * 100)
+      rawPointerX.set(px)
+      rawPointerY.set(py)
 
-      // Parallax background coordinates shifted subtly in a narrower central band
-      rawBgX.set(35 + cx * 30)
-      rawBgY.set(35 + cy * 30)
+      // Exact pokemon-cards-css parallax range: X in [37, 63], Y in [33, 67]
+      rawBgX.set(adjust(px, 0, 100, 37, 63))
+      rawBgY.set(adjust(py, 0, 100, 33, 67))
 
       rawOpacity.set(1)
       rawScale.set(lift && !active ? scaleOnHover : 1)
@@ -177,8 +202,8 @@ export function useCardTilt(
     ],
   )
 
-  const reset = useCallback(() => {
-    interactingRef.current = false
+  const settleToRest = useCallback(() => {
+    pointerActiveRef.current = false
     if (cardRef.current) {
       cardRef.current.dataset.interacting = 'false'
     }
@@ -188,7 +213,7 @@ export function useCardTilt(
     rawPointerY.set(50)
     rawBgX.set(50)
     rawBgY.set(50)
-    rawOpacity.set(active ? 0.55 : 0)
+    rawOpacity.set(active ? 0.7 : 0)
     rawScale.set(1)
   }, [
     cardRef,
@@ -203,13 +228,21 @@ export function useCardTilt(
     rawScale,
   ])
 
+  const cancelLeaveTimer = useCallback(() => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current)
+      leaveTimerRef.current = null
+    }
+  }, [])
+
   const handlePointerEnter = useCallback(() => {
     if (disabled || reducedMotionRef.current) return
-    interactingRef.current = true
+    cancelLeaveTimer()
+    pointerActiveRef.current = true
     if (cardRef.current) {
       cardRef.current.dataset.interacting = 'true'
     }
-  }, [cardRef, disabled])
+  }, [cardRef, disabled, cancelLeaveTimer])
 
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -219,27 +252,35 @@ export function useCardTilt(
       const rect = el.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) return
 
-      interactingRef.current = true
+      cancelLeaveTimer()
+      pointerActiveRef.current = true
       el.dataset.interacting = 'true'
 
-      const nx = (e.clientX - rect.left) / rect.width
-      const ny = (e.clientY - rect.top) / rect.height
-      applyNormalized(nx, ny, true)
+      const px = ((e.clientX - rect.left) / rect.width) * 100
+      const py = ((e.clientY - rect.top) / rect.height) * 100
+      applyPercent(px, py, e.pointerType !== 'touch')
     },
-    [cardRef, disabled, applyNormalized],
+    [cardRef, disabled, cancelLeaveTimer, applyPercent],
   )
 
   const handlePointerLeave = useCallback(() => {
-    reset()
-  }, [reset])
+    cancelLeaveTimer()
+    // Gentle 380ms settle delay like pokemon-cards-css (feels tactile, not twitchy)
+    leaveTimerRef.current = window.setTimeout(() => {
+      settleToRest()
+      leaveTimerRef.current = null
+    }, active ? 250 : 380)
+  }, [cancelLeaveTimer, settleToRest, active])
 
-  // Mobile gyroscope feed when enabled and not currently dragging with pointer
-  const gyro = useGyroscope(gyroscope && !disabled, ({ x, y }) => {
-    if (interactingRef.current) return
+  // Mobile gyroscope feed (auto-enabled on active showcase cards or global toggle)
+  const gyro = useGyroscope((gyroscope || active) && !disabled, ({ x, y }) => {
+    if (pointerActiveRef.current) return
     if (cardRef.current) {
       cardRef.current.dataset.interacting = 'true'
     }
-    applyNormalized(0.5 + x * 0.5, 0.5 + y * 0.5, false)
+    const px = adjust(x, -1, 1, 0, 100)
+    const py = adjust(y, -1, 1, 0, 100)
+    applyPercent(px, py, false)
   })
 
   return {
@@ -249,7 +290,7 @@ export function useCardTilt(
       onPointerLeave: handlePointerLeave,
       onPointerCancel: handlePointerLeave,
     },
-    reset,
+    reset: settleToRest,
     gyro,
   }
 }

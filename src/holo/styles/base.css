@@ -1,10 +1,10 @@
 /* ==========================================================================
-   MintHolo Core 3D & Holographic Base Layer
+   MintHolo Core 3D & Holographic Base Layer (aligned with pokemon-cards-css)
    Zero-rerender CSS custom property contract:
      --pointer-x / --pointer-y       : 0% ~ 100%
      --pointer-from-center           : 0 ~ 1
      --pointer-from-left / -top      : 0 ~ 1
-     --bg-x / --bg-y                 : 35% ~ 65%
+     --bg-x / --bg-y (--background-*) : 33% ~ 67%
      --rotate-x / --rotate-y         : -Ndeg ~ Ndeg
      --card-opacity                  : 0 ~ 1
      --card-scale                    : 1 ~ scaleOnHover
@@ -19,25 +19,81 @@
   --pointer-from-top: 0.5;
   --bg-x: 50%;
   --bg-y: 50%;
+  --background-x: 50%;
+  --background-y: 50%;
   --rotate-x: 0deg;
   --rotate-y: 0deg;
   --card-opacity: 0;
   --card-scale: 1;
   --shine-intensity: 1;
-  --card-radius: 5.4% / 3.8%;
+  --card-radius: 4.55% / 3.5%;
+  --card-glow: hsl(175, 100%, 82%);
+
+  /* Reference texture tokens bundled by Vite */
+  --grain: url('../assets/textures/grain.webp');
+  --glitter: url('../assets/textures/glitter.png');
+  --glittersize: 25%;
   --foil-grain: url('../assets/holo-grain.png');
   --cosmos-tex: url('../assets/cosmos-stars.png');
+
+  /* Spectrum & Sunpillar palette */
+  --red: #f80e35;
+  --yellow: #eedf10;
+  --green: #21e985;
+  --blue: #0dbde9;
+  --violet: #c929f1;
+
+  --sunpillar-1: hsl(2, 100%, 73%);
+  --sunpillar-2: hsl(53, 100%, 69%);
+  --sunpillar-3: hsl(93, 100%, 69%);
+  --sunpillar-4: hsl(176, 100%, 76%);
+  --sunpillar-5: hsl(228, 100%, 74%);
+  --sunpillar-6: hsl(283, 100%, 73%);
+
+  --sunpillar-clr-1: var(--sunpillar-1);
+  --sunpillar-clr-2: var(--sunpillar-2);
+  --sunpillar-clr-3: var(--sunpillar-3);
+  --sunpillar-clr-4: var(--sunpillar-4);
+  --sunpillar-clr-5: var(--sunpillar-5);
+  --sunpillar-clr-6: var(--sunpillar-6);
+
+  /* TCG artwork window clip-paths */
+  --clip: inset(9.85% 8% 52.85% 8%);
+  --clip-invert: polygon(
+    0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 47.15%,
+    91.5% 47.15%, 91.5% 9.85%, 8% 9.85%, 8% 47.15%, 0 50%
+  );
+  --clip-stage: polygon(
+    91.5% 9.85%, 57% 9.85%, 54% 12%, 17% 12%, 16% 14%,
+    12% 16%, 8% 16%, 8% 47.15%, 92% 47.15%
+  );
+  --clip-stage-invert: polygon(
+    0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 47.15%,
+    91.5% 47.15%, 91.5% 9.85%, 57% 9.85%, 54% 12%, 17% 12%,
+    16% 14%, 12% 16%, 8% 16%, 8% 47.15%, 0 50%
+  );
+  --clip-trainer: inset(14.5% 8.5% 48.2% 8.5%);
+  --clip-trainer-invert: polygon(
+    0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 51.8%,
+    91.5% 51.8%, 91.5% 14.5%, 8.5% 14.5%, 8.5% 51.8%, 0 54%
+  );
+  --clip-borders: inset(2.8% 4% round 2.55% / 1.5%);
 
   position: relative;
   display: block;
   width: 100%;
-  perspective: 900px;
+  perspective: 600px;
   transform-style: preserve-3d;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
   outline: none;
   cursor: pointer;
+}
+
+/* Lock touch scrolling while inspecting a focused card so finger drag tilts smoothly */
+.mh-card[data-active='true'] {
+  touch-action: none;
 }
 
 .mh-card:focus-visible .mh-card__front {
@@ -50,6 +106,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  perspective: 600px;
   transform-style: preserve-3d;
   transform: scale3d(var(--card-scale), var(--card-scale), 1);
   will-change: transform;
@@ -60,24 +117,21 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(var(--rotate-x)) rotateY(var(--rotate-y));
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Exact pokemon-cards-css axis order: rotateY(--rotate-x) rotateX(--rotate-y) */
+  transform: rotateY(var(--rotate-x)) rotateX(var(--rotate-y));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-/* Remove CSS transition lag while pointer is actively driving spring values */
 .mh-card[data-interacting='true'] .mh-card__rotator {
   transition: none;
 }
 
-/* 180deg flip state (smoothly transitions even when interacting) */
 .mh-card[data-flipped='true'] .mh-card__rotator {
-  transform: rotateX(var(--rotate-x)) rotateY(calc(var(--rotate-y) + 180deg));
+  transform: rotateY(calc(var(--rotate-x) + 180deg)) rotateX(var(--rotate-y));
   transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Note: border-radius & overflow:hidden live ONLY on front/back faces,
-   never on __rotator, to prevent preserve-3d flattening bugs in Safari/Chrome */
 .mh-card__front,
 .mh-card__back {
   position: absolute;
@@ -90,28 +144,27 @@
   -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0.1px);
   box-shadow:
-    0 12px 28px -10px rgba(0, 0, 0, 0.72),
-    0 2px 6px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    0 10px 20px -5px rgba(0, 0, 0, 0.85),
+    0 2px 15px -5px rgba(0, 0, 0, 0.75);
   transition: box-shadow 0.35s ease;
 }
 
 .mh-card[data-interacting='true'] .mh-card__front,
 .mh-card[data-interacting='true'] .mh-card__back {
   box-shadow:
-    calc(var(--pointer-from-left) * -18px + 9px)
-    calc(var(--pointer-from-top) * -18px + 22px)
-    38px -8px rgba(0, 0, 0, 0.84),
-    0 0 28px -6px rgba(52, 211, 153, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+    0 0 3px -1px rgba(255, 255, 255, 0.7),
+    0 0 8px 1px rgba(255, 232, 150, 0.35),
+    0 14px 32px -6px rgba(0, 0, 0, 0.9),
+    0 0 32px -10px var(--card-glow);
 }
 
 .mh-card[data-active='true'] .mh-card__front,
 .mh-card[data-active='true'] .mh-card__back {
   box-shadow:
-    0 32px 72px -12px rgba(0, 0, 0, 0.9),
-    0 0 48px -10px rgba(52, 211, 153, 0.28),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+    0 0 3px -1px #ffffff,
+    0 0 4px 1px hsl(47, 100%, 78%),
+    0 0 14px 2px var(--card-glow),
+    0 24px 60px -10px rgba(0, 0, 0, 0.92);
 }
 
 .mh-card__back {
@@ -127,7 +180,6 @@
 
 /* ==========================================================================
    Holographic Shine & Glare Overlays
-   GPU optimization: resting cards stay opacity: 0 with no active filter cost
    ========================================================================== */
 
 .mh-card__shine,
@@ -136,23 +188,42 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  opacity: calc(var(--card-opacity) * var(--shine-intensity));
-  will-change: opacity, background-position;
+  display: grid;
+  overflow: hidden;
+  will-change: opacity, background-position, filter;
 }
 
 .mh-card__shine {
   z-index: 2;
-  display: grid;
-  overflow: hidden;
+  opacity: calc(var(--card-opacity) * var(--shine-intensity));
   mix-blend-mode: color-dodge;
 }
 
 .mh-card__shine::before,
-.mh-card__shine::after {
-  content: '';
+.mh-card__shine::after,
+.mh-card__glare::before,
+.mh-card__glare::after {
   grid-area: 1 / 1;
   border-radius: inherit;
   pointer-events: none;
+}
+
+.mh-card__shine::before {
+  --sunpillar-clr-1: var(--sunpillar-5);
+  --sunpillar-clr-2: var(--sunpillar-6);
+  --sunpillar-clr-3: var(--sunpillar-1);
+  --sunpillar-clr-4: var(--sunpillar-2);
+  --sunpillar-clr-5: var(--sunpillar-3);
+  --sunpillar-clr-6: var(--sunpillar-4);
+}
+
+.mh-card__shine::after {
+  --sunpillar-clr-1: var(--sunpillar-6);
+  --sunpillar-clr-2: var(--sunpillar-1);
+  --sunpillar-clr-3: var(--sunpillar-2);
+  --sunpillar-clr-4: var(--sunpillar-3);
+  --sunpillar-clr-5: var(--sunpillar-4);
+  --sunpillar-clr-6: var(--sunpillar-5);
 }
 
 /* Safari-safe Alpha Channel Masking */
@@ -171,16 +242,16 @@
   mix-blend-mode: overlay;
   background-image: radial-gradient(
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    rgba(255, 255, 255, 0.72) 8%,
-    rgba(255, 255, 255, 0.32) 26%,
-    rgba(0, 0, 0, 0.45) 88%
+    hsla(0, 0%, 100%, 0.8) 10%,
+    hsla(0, 0%, 100%, 0.65) 20%,
+    hsla(0, 0%, 0%, 0.5) 90%
   );
-  opacity: calc(var(--card-opacity) * 0.75);
+  opacity: var(--card-opacity);
 }
 
 .mh-card__glare--back {
   mix-blend-mode: soft-light;
-  opacity: calc(var(--card-opacity) * 0.55);
+  opacity: calc(var(--card-opacity) * 0.5);
 }
 
 /* ==========================================================================
@@ -221,8 +292,8 @@
 }
 
 .mh-showcase__card-wrap {
-  width: min(76vw, 370px);
-  max-height: 70vh;
+  width: min(82vw, 380px);
+  max-height: 72vh;
 }
 
 .mh-showcase__hud {
@@ -291,10 +362,6 @@
   background: rgba(255, 255, 255, 0.1);
   color: rgba(226, 232, 240, 0.8);
 }
-
-/* ==========================================================================
-   Reduced Motion Accessibility
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .mh-card__translater,

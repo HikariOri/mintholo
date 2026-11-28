@@ -1,52 +1,79 @@
 /* ==========================================================================
-   Preset: amazing
-   Amazing Rare: vivid prismatic glitter explosion with textured metallic
-   sparkle and bright iridescent splash beyond the frame.
+   Preset: amazing (Amazing Rare — aligned with pokemon-cards-css)
+   Dual glitter layers + color-burn spotlight + sunpillar saturation wash
    ========================================================================== */
 
+.mh-card[data-preset='amazing'][data-clip='basic'] .mh-card__shine {
+  clip-path: var(--clip);
+}
+
 .mh-card[data-preset='amazing'] .mh-card__shine {
+  --space: 5%;
+  --angle: 133deg;
+
   background-image:
-    var(--foil-grain),
-    var(--cosmos-tex),
-    repeating-linear-gradient(
-      -32deg,
-      rgba(255, 82, 132, 0.92) 0%,
-      rgba(255, 214, 70, 0.92) 14%,
-      rgba(74, 242, 161, 0.92) 28%,
-      rgba(64, 212, 255, 0.92) 42%,
-      rgba(176, 120, 255, 0.92) 56%,
-      rgba(255, 82, 132, 0.92) 70%
+    var(--glitter),
+    var(--glitter),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      hsla(150, 20%, 10%, 1) 10%,
+      hsla(177, 22%, 80%, 0.1) 50%,
+      hsla(0, 0%, 95%, 0.98) 90%
     );
 
-  background-blend-mode: soft-light, screen, color-dodge;
   background-size:
-    140px 140px,
-    240px 240px,
-    360% 360%;
-  background-position:
-    calc(var(--bg-x) * 0.6) calc(var(--bg-y) * 0.6),
-    calc(var(--bg-x) * 1.45) calc(var(--bg-y) * 1.45),
-    calc(var(--bg-x) * 1.7) calc(var(--bg-y) * 1.7);
-
+    var(--glittersize) var(--glittersize),
+    var(--glittersize) var(--glittersize),
+    cover;
+  background-position: 40% 45%, 55% 55%, center center;
+  background-blend-mode: soft-light, color-burn;
+  filter: brightness(1) contrast(1) saturate(0.95);
   mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.35) + 0.68))
-    contrast(2.05)
-    saturate(1.55);
+}
+
+.mh-card[data-preset='amazing'] .mh-card__shine::before {
+  content: '';
+  background-image:
+    url('../../assets/textures/geometric.png'),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      hsla(50, 20%, 90%, 0.95) 10%,
+      rgba(181, 139, 164, 0.5) 50%,
+      hsl(0, 0%, 0%) 60%
+    );
+  background-size: 33%, cover;
+  background-position: center center, center center;
+  background-blend-mode: color-burn;
+  mix-blend-mode: lighten;
+  opacity: 0.55;
 }
 
 .mh-card[data-preset='amazing'] .mh-card__shine::after {
-  background-image:
-    var(--foil-grain),
-    radial-gradient(
-      farthest-corner circle at var(--pointer-x) var(--pointer-y),
-      rgba(255, 255, 255, 0.85) 6%,
-      rgba(255, 180, 240, 0.4) 30%,
-      transparent 70%
-    );
-  background-size: 110px 110px, 160% 160%;
+  content: '';
+  background-image: repeating-linear-gradient(
+    var(--angle),
+    var(--sunpillar-clr-1) calc(var(--space) * 1),
+    var(--sunpillar-clr-2) calc(var(--space) * 2),
+    var(--sunpillar-clr-3) calc(var(--space) * 3),
+    var(--sunpillar-clr-4) calc(var(--space) * 4),
+    var(--sunpillar-clr-5) calc(var(--space) * 5),
+    var(--sunpillar-clr-6) calc(var(--space) * 6),
+    var(--sunpillar-clr-1) calc(var(--space) * 7)
+  );
+  background-size: 400% 800%;
   background-position:
-    calc((100% - var(--bg-x)) * 1.6) calc((100% - var(--bg-y)) * 1.6),
-    var(--pointer-x) var(--pointer-y);
-  mix-blend-mode: plus-lighter;
-  opacity: 0.72;
+    calc(50% + (50% - var(--background-x)) * 3)
+    calc(50% + (50% - var(--background-y)) * 3);
+  filter: brightness(calc(0.75 - (var(--pointer-from-center) * 0.5))) contrast(1) saturate(1);
+  mix-blend-mode: saturation;
+}
+
+.mh-card[data-preset='amazing'] .mh-card__glare {
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.9) 10%,
+    hsla(0, 0%, 100%, 0.65) 20%,
+    hsla(0, 0%, 0%, 0.35) 90%
+  );
+  mix-blend-mode: overlay;
 }

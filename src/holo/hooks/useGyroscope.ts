@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 
 export type GyroStatus = 'unsupported' | 'prompt' | 'granted' | 'denied'
 
 export interface GyroReading {
-  /** Normalized horizontal tilt in [-1, 1] */
+  /** Normalized horizontal tilt in [-1, 1] (gamma) */
   x: number
-  /** Normalized vertical tilt in [-1, 1] */
+  /** Normalized vertical tilt in [-1, 1] (beta) */
   y: number
 }
 
@@ -17,7 +17,12 @@ function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v))
 }
 
-function getInitialStatus(): GyroStatus {
+// ============================================================================
+// Global Singleton Orientation Store
+// Ensures iOS permission grants & baseline calibration sync across ALL cards
+// ============================================================================
+
+let globalStatus: GyroStatus = (() => {
   if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
     return 'unsupported'
   }
@@ -26,77 +31,127 @@ function getInitialStatus(): GyroStatus {
     return 'prompt'
   }
   return 'granted'
+})()
+
+const statusListeners = new Set<() => void>()
+const readingListeners = new Set<(reading: GyroReading) => void>()
+
+let baseOrientation: { beta: number; gamma: number } | null = null
+let windowListenerAttached = false
+
+function notifyStatus() {
+  for (const fn of statusListeners) fn()
+}
+
+function handleWindowOrientation(event: DeviceOrientationEvent) {
+  if (event.beta === null || event.gamma === null) return
+
+  if (!baseOrientation) {
+    baseOrientation = { beta: event.beta, gamma: event.gamma }
+  }
+
+  const deltaGamma = event.gamma - baseOrientation.gamma
+  const deltaBeta = event.beta - baseOrientation.beta
+
+  // Match pokemon-cards-css limits: gamma ±16deg, beta ±18deg
+  const reading: GyroReading = {
+    x: clamp(deltaGamma / 16, -1, 1),
+    y: clamp(deltaBeta / 18, -1, 1),
+  }
+
+  for (const fn of readingListeners) {
+    fn(reading)
+  }
+}
+
+function syncWindowListener() {
+  if (typeof window === 'undefined') return
+  const shouldAttach = globalStatus === 'granted' && readingListeners.size > 0
+  if (shouldAttach && !windowListenerAttached) {
+    window.addEventListener('deviceorientation', handleWindowOrientation, true)
+    windowListenerAttached = true
+  } else if (!shouldAttach && windowListenerAttached) {
+    window.removeEventListener('deviceorientation', handleWindowOrientation, true)
+    windowListenerAttached = false
+    baseOrientation = null
+  }
+}
+
+export function resetGyroBaseline() {
+  baseOrientation = null
+}
+
+export async function requestGyroPermission(): Promise<GyroStatus> {
+  if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
+    globalStatus = 'unsupported'
+    notifyStatus()
+    return globalStatus
+  }
+
+  const EventCtor = window.DeviceOrientationEvent as unknown as DeviceOrientationEventiOS
+  if (typeof EventCtor?.requestPermission === 'function') {
+    try {
+      const result = await EventCtor.requestPermission()
+      globalStatus = result === 'granted' ? 'granted' : 'denied'
+    } catch {
+      globalStatus = 'denied'
+    }
+  } else {
+    globalStatus = 'granted'
+  }
+
+  notifyStatus()
+  syncWindowListener()
+  return globalStatus
+}
+
+function subscribeStatus(listener: () => void) {
+  statusListeners.add(listener)
+  return () => {
+    statusListeners.delete(listener)
+  }
+}
+
+function getStatusSnapshot(): GyroStatus {
+  return globalStatus
 }
 
 /**
- * Listens to mobile DeviceOrientationEvent and maps beta/gamma tilt to [-1, 1].
- * Automatically calibrates a resting baseline when enabled so holding the phone
- * at a natural viewing angle centers the card.
+ * Subscribes to the global mobile DeviceOrientation store.
+ * Synchronizes iOS permission state and resting baseline across all HoloCards.
  */
 export function useGyroscope(
   enabled: boolean,
   onTilt?: (reading: GyroReading) => void,
 ) {
-  const [status, setStatus] = useState<GyroStatus>(getInitialStatus)
-  const baselineRef = useRef<{ beta: number; gamma: number } | null>(null)
+  const status = useSyncExternalStore<GyroStatus>(
+    subscribeStatus,
+    getStatusSnapshot,
+    () => 'unsupported',
+  )
   const onTiltRef = useRef(onTilt)
   useEffect(() => {
     onTiltRef.current = onTilt
   }, [onTilt])
 
-  const requestPermission = useCallback(async (): Promise<GyroStatus> => {
-    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
-      setStatus('unsupported')
-      return 'unsupported'
-    }
-    const EventCtor = window.DeviceOrientationEvent as unknown as DeviceOrientationEventiOS
-    if (typeof EventCtor?.requestPermission === 'function') {
-      try {
-        const result = await EventCtor.requestPermission()
-        const next: GyroStatus = result === 'granted' ? 'granted' : 'denied'
-        setStatus(next)
-        return next
-      } catch {
-        setStatus('denied')
-        return 'denied'
-      }
-    }
-    setStatus('granted')
-    return 'granted'
-  }, [])
-
-  const recalibrate = useCallback(() => {
-    baselineRef.current = null
-  }, [])
-
   useEffect(() => {
-    if (!enabled || status !== 'granted') {
-      baselineRef.current = null
-      return
+    if (!enabled || status !== 'granted') return
+
+    const listener = (reading: GyroReading) => {
+      onTiltRef.current?.(reading)
     }
 
-    const handleOrientation = (event: DeviceOrientationEvent) => {
-      if (event.beta === null || event.gamma === null) return
+    readingListeners.add(listener)
+    syncWindowListener()
 
-      if (!baselineRef.current) {
-        baselineRef.current = { beta: event.beta, gamma: event.gamma }
-      }
-
-      const deltaGamma = event.gamma - baselineRef.current.gamma
-      const deltaBeta = event.beta - baselineRef.current.beta
-
-      // Map +/- 25 degrees of wrist tilt to full [-1, 1] range
-      const x = clamp(deltaGamma / 25, -1, 1)
-      const y = clamp(deltaBeta / 25, -1, 1)
-
-      onTiltRef.current?.({ x, y })
-    }
-
-    window.addEventListener('deviceorientation', handleOrientation, { passive: true })
     return () => {
-      window.removeEventListener('deviceorientation', handleOrientation)
+      readingListeners.delete(listener)
+      syncWindowListener()
     }
   }, [enabled, status])
+
+  const requestPermission = useCallback(() => requestGyroPermission(), [])
+  const recalibrate = useCallback(() => resetGyroBaseline(), [])
 
   return { status, requestPermission, recalibrate }
 }

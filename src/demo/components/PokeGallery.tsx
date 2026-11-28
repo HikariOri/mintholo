@@ -90,6 +90,7 @@ export function PokeGallery({
                 <HoloCard
                   layoutId={`mintholo-poke-${card.id}`}
                   preset={effectivePreset}
+                  clipVariant={settings.presetOverride === 'default' ? card.clipVariant : 'none'}
                   front={<PokeCardFace card={card} />}
                   back={<PokeCardBack />}
                   maskUrl={settings.useMask ? card.maskUrl : undefined}

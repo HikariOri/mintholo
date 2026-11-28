@@ -31,6 +31,8 @@ export interface TiltTelemetry {
   pointerFromCenter: number
 }
 
+export type HoloClipVariant = 'none' | 'basic' | 'stage' | 'trainer'
+
 export interface HoloCardProps {
   /** Holographic material preset */
   preset?: HoloPreset
@@ -42,7 +44,9 @@ export interface HoloCardProps {
   maskUrl?: string
   /** Optional custom foil texture URL override */
   foilTextureUrl?: string
-  /** Maximum 3D tilt angle in degrees. Default: 18 */
+  /** Optional TCG artwork-window clip-path variant for Regular Holo / Cosmos / Reverse / Shiny */
+  clipVariant?: HoloClipVariant
+  /** Maximum 3D tilt angle in degrees. Default: 16 */
   maxTilt?: number
   /** Hover elevation scale factor. Default: 1.03 */
   scaleOnHover?: number
