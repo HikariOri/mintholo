@@ -3,13 +3,14 @@
    Dual glitter layers + color-burn spotlight + sunpillar saturation wash
    ========================================================================== */
 
-.mh-card[data-preset='amazing'][data-clip='basic'] .mh-card__shine {
+.mh-card[data-preset='amazing']:not([data-masked='true'])[data-clip='basic'] .mh-card__shine {
   clip-path: var(--clip);
 }
 
 .mh-card[data-preset='amazing'] .mh-card__shine {
   --space: 5%;
   --angle: 133deg;
+  --imgsize: cover;
 
   background-image:
     var(--glitter),
@@ -27,29 +28,35 @@
     cover;
   background-position: 40% 45%, 55% 55%, center center;
   background-blend-mode: soft-light, color-burn;
-  filter: brightness(1) contrast(1) saturate(0.95);
+  filter: brightness(1) contrast(1) saturate(0.9);
   mix-blend-mode: color-dodge;
 }
 
 .mh-card[data-preset='amazing'] .mh-card__shine::before {
   content: '';
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+
   background-image:
-    url('../../assets/textures/geometric.png'),
+    var(--foil, url('../../assets/textures/geometric.png')),
     radial-gradient(
       farthest-corner circle at var(--pointer-x) var(--pointer-y),
       hsla(50, 20%, 90%, 0.95) 10%,
       rgba(181, 139, 164, 0.5) 50%,
       hsl(0, 0%, 0%) 60%
     );
-  background-size: 33%, cover;
+  background-size: var(--imgsize), cover;
   background-position: center center, center center;
   background-blend-mode: color-burn;
   mix-blend-mode: lighten;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .mh-card[data-preset='amazing'] .mh-card__shine::after {
   content: '';
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+
   background-image: repeating-linear-gradient(
     var(--angle),
     var(--sunpillar-clr-1) calc(var(--space) * 1),
@@ -68,7 +75,42 @@
   mix-blend-mode: saturation;
 }
 
-.mh-card[data-preset='amazing'] .mh-card__glare {
+.mh-card[data-preset='amazing']:not([data-masked='true']) .mh-card__shine {
+  --imgsize: 33%;
+}
+
+.mh-card[data-preset='amazing'][data-masked='true'] .mh-card__glare {
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(50, 20%, 90%, 0.45) 0%,
+    hsla(150, 20%, 30%, 0.45) 45%,
+    hsla(0, 0%, 0%, 0.9) 120%
+  );
+  filter: brightness(0.9) contrast(2);
+}
+
+.mh-card[data-preset='amazing'][data-masked='true'] .mh-card__glare::after {
+  content: '';
+  -webkit-mask-image: var(--foil-mask);
+  mask-image: var(--foil-mask);
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center center;
+  mask-position: center center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(50, 20%, 90%, 0.75) 0%,
+    hsla(150, 20%, 30%, 0.65) 45%,
+    hsla(0, 0%, 0%, 1) 90%
+  );
+  filter: brightness(1) contrast(1.5);
+  mix-blend-mode: overlay;
+  opacity: 1;
+}
+
+.mh-card[data-preset='amazing']:not([data-masked='true']) .mh-card__glare {
   background-image: radial-gradient(
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
     hsla(0, 0%, 100%, 0.9) 10%,

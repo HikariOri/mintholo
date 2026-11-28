@@ -8,11 +8,10 @@
 .mh-card[data-preset='v-full-art'] .mh-card__shine::after {
   --space: 5%;
   --angle: 133deg;
-  --foil: url('../../assets/textures/illusion.png');
-  --imgsize: 33%;
+  --imgsize: cover;
 
   background-image:
-    var(--foil),
+    var(--foil, url('../../assets/textures/illusion.png')),
     repeating-linear-gradient(
       0deg,
       var(--sunpillar-clr-1) calc(var(--space) * 1),
@@ -44,10 +43,26 @@
     0% var(--background-y),
     calc(var(--background-x) + (var(--background-y) * 0.2)) var(--background-y),
     var(--background-x) var(--background-y);
-  background-blend-mode: exclusion, hue, hard-light;
+  background-blend-mode: soft-light, hue, hard-light;
   background-size: var(--imgsize), 200% 700%, 300% 100%, 200% 100%;
-  filter: brightness(calc((var(--pointer-from-center) * 0.3) + 0.35)) contrast(2) saturate(1.5);
+  filter: brightness(calc((var(--pointer-from-center) * 0.4) + 0.4)) contrast(1.4) saturate(2.25);
   mix-blend-mode: color-dodge;
+}
+
+.mh-card[data-preset='v-full-art'] .mh-card__shine::before {
+  content: '';
+  -webkit-mask-image: none;
+  mask-image: none;
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsl(0, 0%, 100%) 0%,
+    hsla(0, 0%, 0%, 0) 40%
+  );
+  background-position: center;
+  background-size: cover;
+  mix-blend-mode: overlay;
+  opacity: 0.75;
+  z-index: 1;
 }
 
 .mh-card[data-preset='v-full-art'] .mh-card__shine::after {
@@ -58,8 +73,24 @@
     calc((var(--background-x) + (var(--background-y) * 0.2)) * -1) calc(var(--background-y) * -1),
     var(--background-x) var(--background-y);
   background-size: var(--imgsize), 200% 400%, 195% 100%, 200% 100%;
-  filter: brightness(calc((var(--pointer-from-center) * 0.5) + 0.8)) contrast(1.6) saturate(1.4);
+  filter: brightness(calc((var(--pointer-from-center) * 0.4) + 0.8)) contrast(1.5) saturate(1.25);
   mix-blend-mode: exclusion;
+}
+
+.mh-card[data-preset='v-full-art']:not([data-masked='true']) .mh-card__shine,
+.mh-card[data-preset='v-full-art']:not([data-masked='true']) .mh-card__shine::after {
+  --imgsize: 33%;
+  background-blend-mode: exclusion, hue, hard-light;
+  filter: brightness(calc((var(--pointer-from-center) * 0.3) + 0.35)) contrast(2) saturate(1.5);
+}
+
+.mh-card[data-preset='v-full-art']:not([data-masked='true']) .mh-card__shine::before {
+  content: none;
+  display: none;
+}
+
+.mh-card[data-preset='v-full-art']:not([data-masked='true']) .mh-card__shine::after {
+  filter: brightness(calc((var(--pointer-from-center) * 0.5) + 0.8)) contrast(1.6) saturate(1.4);
 }
 
 .mh-card[data-preset='v-full-art'] .mh-card__glare {

@@ -6,8 +6,7 @@
 
 .mh-card[data-preset='gold'] .mh-card__shine {
   --shift: 1px;
-  --foil: url('../../assets/textures/geometric.png');
-  --imgsize: 33%;
+  --imgsize: cover;
 
   background-image:
     var(--glitter),
@@ -33,7 +32,7 @@
   background-position: 45% 45%, 55% 55%, center center, center center;
   background-blend-mode: soft-light, hard-light, overlay;
   mix-blend-mode: color-dodge;
-  filter: brightness(calc((var(--pointer-from-center) * 0.3) + 0.3)) contrast(2) saturate(1.1);
+  filter: brightness(calc(0.4 + (var(--pointer-from-center) * 0.2))) contrast(1) saturate(2.7);
 }
 
 .mh-card[data-preset='gold'] .mh-card__shine::before {
@@ -42,7 +41,7 @@
   mask-image: none !important;
 
   background-image:
-    var(--foil),
+    var(--foil, url('../../assets/textures/geometric.png')),
     linear-gradient(45deg, hsl(46, 95%, 50%), hsl(52, 100%, 69%)),
     radial-gradient(
       farthest-corner circle at var(--pointer-x) var(--pointer-y),
@@ -54,8 +53,13 @@
   background-position: center center, center center, center center;
   background-blend-mode: hard-light, multiply;
   mix-blend-mode: lighten;
-  filter: brightness(1.25) contrast(1.25) saturate(0.45);
-  opacity: 0.78;
+  filter: brightness(1.25) contrast(1.25) saturate(0.35);
+  opacity: 0.8;
+}
+
+.mh-card[data-preset='gold']:not([data-masked='true']) .mh-card__shine {
+  --imgsize: 33%;
+  filter: brightness(calc((var(--pointer-from-center) * 0.3) + 0.2)) contrast(2) saturate(0.75);
 }
 
 .mh-card[data-preset='gold'] .mh-card__shine::after {

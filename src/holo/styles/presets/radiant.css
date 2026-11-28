@@ -15,8 +15,7 @@
 .mh-card[data-preset='radiant'] .mh-card__shine {
   --barwidth: 1.2%;
   --space: 200px;
-  --foil: url('../../assets/textures/trainerbg.png');
-  --imgsize: 25% auto;
+  --imgsize: cover;
 
   background-image:
     radial-gradient(
@@ -104,7 +103,7 @@
 .mh-card[data-preset='radiant'] .mh-card__shine::after {
   content: '';
   background-image:
-    var(--foil),
+    var(--foil, url('../../assets/textures/trainerbg.png')),
     repeating-linear-gradient(
       55deg,
       hsl(3, 95%, 85%) calc(var(--space) * 1),
@@ -121,6 +120,15 @@
     calc(((var(--background-x) - 50%) * -2.5) + 50%) calc(((var(--background-y) - 50%) * -2.5) + 50%);
   filter: brightness(0.6) contrast(3) saturate(2);
   mix-blend-mode: color-dodge;
+  background-blend-mode: hard-light;
+}
+
+.mh-card[data-preset='radiant']:not([data-masked='true']) .mh-card__shine,
+.mh-card[data-preset='radiant']:not([data-masked='true']) .mh-card__shine::after {
+  --imgsize: 25% auto;
+}
+
+.mh-card[data-preset='radiant']:not([data-masked='true']) .mh-card__shine::after {
   background-blend-mode: difference;
 }
 

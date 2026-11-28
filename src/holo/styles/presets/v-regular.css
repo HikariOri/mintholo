@@ -45,8 +45,12 @@
     var(--background-x) var(--background-y),
     var(--background-x) var(--background-y);
 
-  filter: brightness(0.75) contrast(2.4) saturate(0.65);
+  filter: brightness(0.8) contrast(2.95) saturate(0.65);
   mix-blend-mode: color-dodge;
+}
+
+.mh-card[data-preset='v-regular']:not([data-masked='true']) .mh-card__shine {
+  filter: brightness(0.7) contrast(2) saturate(0.5);
 }
 
 .mh-card[data-preset='v-regular'] .mh-card__shine::after {

@@ -97,6 +97,12 @@
   filter: brightness(0.6) contrast(4);
 }
 
+@media screen and (max-width: 900px) {
+  .mh-card[data-preset='prism'] .mh-card__shine {
+    --scanlines-space: 0.5px;
+  }
+}
+
 .mh-card[data-preset='prism'] .mh-card__glare {
   opacity: calc(var(--card-opacity) * 0.8);
   filter: brightness(0.8) contrast(1.5);

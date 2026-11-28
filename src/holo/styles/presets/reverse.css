@@ -4,13 +4,13 @@
    while metallic foil shimmers across the border & lower card body.
    ========================================================================== */
 
-.mh-card[data-preset='reverse'][data-clip='basic'] .mh-card__shine {
+.mh-card[data-preset='reverse']:not([data-masked='true'])[data-clip='basic'] .mh-card__shine {
   clip-path: var(--clip-invert);
 }
-.mh-card[data-preset='reverse'][data-clip='stage'] .mh-card__shine {
+.mh-card[data-preset='reverse']:not([data-masked='true'])[data-clip='stage'] .mh-card__shine {
   clip-path: var(--clip-stage-invert);
 }
-.mh-card[data-preset='reverse'][data-clip='trainer'] .mh-card__shine {
+.mh-card[data-preset='reverse']:not([data-masked='true'])[data-clip='trainer'] .mh-card__shine {
   clip-path: var(--clip-trainer-invert);
 }
 
@@ -25,7 +25,8 @@
 }
 
 .mh-card[data-preset='reverse'] .mh-card__shine {
-  --foil-brightness: 0.65;
+  --foil-brightness: 0.55;
+  --imgsize: cover;
   background-image:
     radial-gradient(
       circle at var(--pointer-x) var(--pointer-y),
@@ -39,10 +40,10 @@
       #fff,
       #000 85%
     ),
-    url('../../assets/textures/metal.png');
+    var(--foil, url('../../assets/textures/metal.png'));
 
   background-blend-mode: soft-light, difference;
-  background-size: 120% 120%, 200% 200%, 40% auto;
+  background-size: 120% 120%, 200% 200%, var(--imgsize);
   background-position:
     center center,
     calc(100% * var(--pointer-from-left)) calc(100% * var(--pointer-from-top)),
@@ -51,6 +52,11 @@
   filter: brightness(var(--foil-brightness)) contrast(1.5) saturate(1);
   mix-blend-mode: color-dodge;
   opacity: calc(((1.45 * var(--card-opacity)) - (var(--pointer-from-center) * 0.65)) * var(--shine-intensity));
+}
+
+.mh-card[data-preset='reverse']:not([data-masked='true']) .mh-card__shine {
+  --foil-brightness: 0.65;
+  --imgsize: 40% auto;
 }
 
 .mh-card[data-preset='reverse'] .mh-card__glare {

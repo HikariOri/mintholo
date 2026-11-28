@@ -22,6 +22,7 @@ export interface PokeCardItem extends RawPokeCard {
   clipVariant: HoloClipVariant
   isReverse?: boolean
   maskUrl?: string
+  foilTextureUrl?: string
 }
 
 export type PokeSectionId =
@@ -53,8 +54,179 @@ export interface PokeSection {
 export const POKE_CARD_BACK_URL =
   'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg'
 
-const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+const POKE_HOLO_CDN = 'https://poke-holo.b-cdn.net'
 const allRaw = rawCards as RawPokeCard[]
+
+/**
+ * SWSH Promo foil style overrides (mirrors simeydotme/pokemon-cards-css promos.json)
+ */
+const PROMO_STYLES: Record<string, { style: string; etch: string }> = {
+  'swshp-SWSH012': { style: 'Cosmos', etch: 'Holo' },
+  'swshp-SWSH127': { style: 'Cosmos', etch: 'Holo' },
+  'swshp-SWSH179': { style: 'SunPillar', etch: 'Etched' },
+  'swshp-SWSH180': { style: 'SwSecret', etch: 'Etched' },
+  'swshp-SWSH181': { style: 'SunPillar', etch: 'Etched' },
+  'swshp-SWSH182': { style: 'SwSecret', etch: 'Etched' },
+  'swshp-SWSH183': { style: 'SunPillar', etch: 'Etched' },
+  'swshp-SWSH184': { style: 'SwSecret', etch: 'Etched' },
+  'swshp-SWSH214': { style: 'SunPillar', etch: 'Etched' },
+}
+
+/**
+ * Alternate Art card IDs (mirrors simeydotme/pokemon-cards-css alternate-arts.json)
+ */
+const ALTERNATE_ARTS = new Set<string>([
+  'swshp-SWSH179',
+  'swshp-SWSH180',
+  'swshp-SWSH181',
+  'swshp-SWSH182',
+  'swshp-SWSH183',
+  'swshp-SWSH184',
+  'swsh7-215',
+  'swsh8-245',
+  'swsh8-270',
+  'swsh8-271',
+  'swsh9tg-TG16',
+  'swsh9tg-TG17',
+  'swsh9tg-TG18',
+  'swsh9tg-TG19',
+  'swsh10-177',
+  'swsh11-186',
+  'swsh11tg-TG16',
+  'swsh11tg-TG17',
+])
+
+/**
+ * Resolves per-card foil & alpha-channel mask WebP URLs on poke-holo.b-cdn.net
+ * using the exact resolution rules from pokemon-cards-css CardProxy.svelte.
+ */
+function resolveFoilAndMaskUrls(
+  c: RawPokeCard,
+  opts?: { isReverse?: boolean; skipMask?: boolean },
+): { maskUrl?: string; foilTextureUrl?: string } {
+  if (opts?.skipMask) {
+    return {}
+  }
+
+  const { id, number, set, subtypes, supertype } = c
+  let rarity = c.rarity
+
+  if (!rarity || !subtypes || !supertype || !set || !number) {
+    return {}
+  }
+
+  const isShiny = number.toLowerCase().startsWith('sv')
+  const isGallery = /^[tg]g/i.test(number)
+  const isAlternate = ALTERNATE_ARTS.has(id) && !isShiny && !isGallery
+  const isPromo = set === 'swshp'
+
+  if (opts?.isReverse) {
+    rarity = `${rarity} Reverse Holo`
+  }
+
+  if (isGallery) {
+    if (rarity.startsWith('Trainer Gallery')) {
+      rarity = rarity.replace(/Trainer Gallery\s*/, '')
+    }
+    if (rarity.includes('Rare Holo V') && subtypes.includes('VMAX')) {
+      rarity = 'Rare Holo VMAX'
+    }
+    if (rarity.includes('Rare Holo V') && subtypes.includes('VSTAR')) {
+      rarity = 'Rare Holo VSTAR'
+    }
+  }
+
+  if (isPromo) {
+    if (id === 'swshp-SWSH076' || id === 'swshp-SWSH077') {
+      rarity = 'Rare Secret'
+    } else if (subtypes.includes('V')) {
+      rarity = 'Rare Holo V'
+    } else if (subtypes.includes('V-UNION')) {
+      rarity = 'Rare Holo VUNION'
+    } else if (subtypes.includes('VMAX')) {
+      rarity = 'Rare Holo VMAX'
+    } else if (subtypes.includes('VSTAR')) {
+      rarity = 'Rare Holo VSTAR'
+    } else if (subtypes.includes('Radiant')) {
+      rarity = 'Radiant Rare'
+    }
+  }
+
+  let etch = 'holo'
+  let style = 'reverse'
+
+  const fRarity = rarity.toLowerCase()
+  const fNumber = number.toString().toLowerCase().replace('swsh', '').padStart(3, '0')
+  const fSet = set.toString().toLowerCase().replace(/(tg|gg|sv)/, '')
+
+  if (fRarity === 'rare holo') {
+    style = 'swholo'
+  }
+
+  if (fRarity === 'rare holo cosmos') {
+    style = 'cosmos'
+  }
+
+  if (fRarity === 'radiant rare') {
+    etch = 'etched'
+    style = 'radiantholo'
+  }
+
+  if (fRarity === 'rare holo v' || fRarity === 'rare holo vunion' || fRarity === 'basic v') {
+    etch = 'holo'
+    style = 'sunpillar'
+  }
+
+  if (fRarity === 'rare holo vmax' || fRarity === 'rare ultra' || fRarity === 'rare holo vstar') {
+    etch = 'etched'
+    style = 'sunpillar'
+  }
+
+  if (fRarity === 'amazing rare' || fRarity === 'rare rainbow' || fRarity === 'rare secret') {
+    etch = 'etched'
+    style = 'swsecret'
+  }
+
+  if (isShiny) {
+    etch = 'etched'
+    style = 'sunpillar'
+    if (fRarity === 'rare shiny vmax' || (fRarity === 'rare holo vmax' && fNumber.startsWith('sv'))) {
+      style = 'swsecret'
+    }
+  }
+
+  if (isGallery) {
+    etch = 'holo'
+    style = 'rainbow'
+    if (fRarity.includes('rare holo v') || fRarity.includes('rare ultra')) {
+      etch = 'etched'
+      style = 'sunpillar'
+    }
+    if (fRarity.includes('rare secret')) {
+      etch = 'etched'
+      style = 'swsecret'
+    }
+  }
+
+  if (isAlternate) {
+    etch = 'etched'
+    style = subtypes.includes('VMAX') ? 'swsecret' : 'sunpillar'
+  }
+
+  if (isPromo) {
+    const promoStyle = PROMO_STYLES[id]
+    if (promoStyle) {
+      style = promoStyle.style.toLowerCase()
+      etch = promoStyle.etch.toLowerCase()
+    }
+  }
+
+  const filename = `${fNumber}_foil_${etch}_${style}_2x.webp`
+  return {
+    maskUrl: `${POKE_HOLO_CDN}/foils/${fSet}/masks/upscaled/${filename}`,
+    foilTextureUrl: `${POKE_HOLO_CDN}/foils/${fSet}/foils/upscaled/${filename}`,
+  }
+}
 
 function resolveClipVariant(c: RawPokeCard, preset: HoloPreset): HoloClipVariant {
   if (
@@ -85,16 +257,24 @@ function tagCards(
   slice: RawPokeCard[],
   sectionId: PokeSectionId,
   preset: HoloPreset,
-  opts?: { isReverse?: boolean; maskPath?: string; noClip?: boolean },
+  opts?: { isReverse?: boolean; noClip?: boolean },
 ): PokeCardItem[] {
-  return slice.map((c) => ({
-    ...c,
-    sectionId,
-    preset,
-    clipVariant: opts?.noClip ? 'none' : resolveClipVariant(c, preset),
-    isReverse: opts?.isReverse,
-    maskUrl: opts?.maskPath ? asset(opts.maskPath) : undefined,
-  }))
+  const skipMask = preset === 'basic'
+  return slice.map((c) => {
+    const { maskUrl, foilTextureUrl } = resolveFoilAndMaskUrls(c, {
+      isReverse: opts?.isReverse,
+      skipMask,
+    })
+    return {
+      ...c,
+      sectionId,
+      preset,
+      clipVariant: opts?.noClip ? 'none' : resolveClipVariant(c, preset),
+      isReverse: opts?.isReverse,
+      maskUrl,
+      foilTextureUrl,
+    }
+  })
 }
 
 export const POKE_SHOWCASE_CARD: PokeCardItem = {
@@ -102,6 +282,7 @@ export const POKE_SHOWCASE_CARD: PokeCardItem = {
   sectionId: 'gold',
   preset: 'gold',
   clipVariant: 'none',
+  ...resolveFoilAndMaskUrls(allRaw[0]),
 }
 
 export const POKE_SECTIONS: PokeSection[] = [

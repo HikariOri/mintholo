@@ -12,7 +12,7 @@ export interface PlaygroundSettings {
 export const DEFAULT_PLAYGROUND_SETTINGS: PlaygroundSettings = {
   presetOverride: 'default',
   spring: { stiffness: 120, damping: 20, mass: 1 },
-  maxTilt: 16,
+  maxTilt: 14,
   shineIntensity: 1,
   useMask: true,
   gyroscope: false,

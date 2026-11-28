@@ -48,7 +48,7 @@
 
   background-blend-mode: color-burn, multiply;
   background-position:
-    center center,
+    var(--cosmosbg, center center),
     calc(10% + (var(--pointer-from-left) * 80%)) calc(10% + (var(--pointer-from-top) * 80%)),
     center center;
   background-size: cover, 400% 900%, cover;
@@ -78,7 +78,7 @@
     );
   background-blend-mode: lighten, multiply;
   background-position:
-    center center,
+    var(--cosmosbg, center center),
     calc(15% + (var(--pointer-from-left) * 70%)) calc(15% + (var(--pointer-from-top) * 70%));
   background-size: cover, 400% 900%;
   filter: brightness(1.25) contrast(1.75) saturate(0.8);
@@ -107,7 +107,7 @@
     );
   background-blend-mode: multiply, multiply;
   background-position:
-    center center,
+    var(--cosmosbg, center center),
     calc(20% + (var(--pointer-from-left) * 60%)) calc(20% + (var(--pointer-from-top) * 60%));
   background-size: cover, 400% 900%;
   filter: brightness(1.25) contrast(1.75) saturate(0.8);

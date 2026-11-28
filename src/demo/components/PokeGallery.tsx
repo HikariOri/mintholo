@@ -94,6 +94,7 @@ export function PokeGallery({
                   front={<PokeCardFace card={card} />}
                   back={<PokeCardBack />}
                   maskUrl={settings.useMask ? card.maskUrl : undefined}
+                  foilTextureUrl={settings.useMask ? card.foilTextureUrl : undefined}
                   maxTilt={settings.maxTilt}
                   spring={settings.spring}
                   shineIntensity={settings.shineIntensity}

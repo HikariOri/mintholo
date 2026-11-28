@@ -251,11 +251,22 @@ export function App() {
                 }
                 back={collection === 'pokemon' ? <PokeCardBack /> : <CardBack />}
                 maskUrl={
-                  heroPreset === 'reverse'
-                    ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
-                    : heroPreset === 'gold'
-                      ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
-                      : undefined
+                  !settings.useMask
+                    ? undefined
+                    : collection === 'pokemon' && heroPreset === POKE_SHOWCASE_CARD.preset
+                      ? POKE_SHOWCASE_CARD.maskUrl
+                      : heroPreset === 'reverse'
+                        ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
+                        : heroPreset === 'gold'
+                          ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
+                          : undefined
+                }
+                foilTextureUrl={
+                  settings.useMask &&
+                  collection === 'pokemon' &&
+                  heroPreset === POKE_SHOWCASE_CARD.preset
+                    ? POKE_SHOWCASE_CARD.foilTextureUrl
+                    : undefined
                 }
                 flipped={heroFlipped}
                 maxTilt={settings.maxTilt}
@@ -421,6 +432,7 @@ export function App() {
           maskUrl: settings.useMask
             ? (selectedPoke?.maskUrl ?? selectedOriginal?.maskUrl)
             : undefined,
+          foilTextureUrl: settings.useMask ? selectedPoke?.foilTextureUrl : undefined,
           maxTilt: Math.max(settings.maxTilt, 20),
           spring: settings.spring,
           shineIntensity: settings.shineIntensity,
