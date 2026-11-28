@@ -14,6 +14,9 @@ import './styles/presets/shiny.css'
 
 export { HoloCard } from './components/HoloCard'
 export { HoloShowcase } from './components/HoloShowcase'
+export { PokeHoloCard } from './components/PokeHoloCard'
+export type { PokeHoloCardProps } from './components/PokeHoloCard'
+export { getActiveCard, setActiveCard, useActiveCard } from './stores/activeCard'
 export { useCardTilt } from './hooks/useCardTilt'
 export {
   requestGyroPermission,

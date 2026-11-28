@@ -20,6 +20,7 @@ export interface PokeCardItem extends RawPokeCard {
   preset: HoloPreset
   sectionId: PokeSectionId
   clipVariant: HoloClipVariant
+  resolvedRarity: string
   isReverse?: boolean
   maskUrl?: string
   foilTextureUrl?: string
@@ -103,16 +104,16 @@ const ALTERNATE_ARTS = new Set<string>([
 function resolveFoilAndMaskUrls(
   c: RawPokeCard,
   opts?: { isReverse?: boolean; skipMask?: boolean },
-): { maskUrl?: string; foilTextureUrl?: string } {
+): { maskUrl?: string; foilTextureUrl?: string; resolvedRarity: string } {
   if (opts?.skipMask) {
-    return {}
+    return { resolvedRarity: c.rarity }
   }
 
   const { id, number, set, subtypes, supertype } = c
   let rarity = c.rarity
 
   if (!rarity || !subtypes || !supertype || !set || !number) {
-    return {}
+    return { resolvedRarity: rarity }
   }
 
   const isShiny = number.toLowerCase().startsWith('sv')
@@ -190,8 +191,12 @@ function resolveFoilAndMaskUrls(
   if (isShiny) {
     etch = 'etched'
     style = 'sunpillar'
+    if (fRarity === 'rare shiny v' || (fRarity === 'rare holo v' && fNumber.startsWith('sv'))) {
+      rarity = 'Rare Shiny V'
+    }
     if (fRarity === 'rare shiny vmax' || (fRarity === 'rare holo vmax' && fNumber.startsWith('sv'))) {
       style = 'swsecret'
+      rarity = 'Rare Shiny VMAX'
     }
   }
 
@@ -210,7 +215,12 @@ function resolveFoilAndMaskUrls(
 
   if (isAlternate) {
     etch = 'etched'
-    style = subtypes.includes('VMAX') ? 'swsecret' : 'sunpillar'
+    if (subtypes.includes('VMAX')) {
+      style = 'swsecret'
+      rarity = 'Rare Rainbow Alt'
+    } else {
+      style = 'sunpillar'
+    }
   }
 
   if (isPromo) {
@@ -218,6 +228,11 @@ function resolveFoilAndMaskUrls(
     if (promoStyle) {
       style = promoStyle.style.toLowerCase()
       etch = promoStyle.etch.toLowerCase()
+      if (style === 'swholo') {
+        rarity = 'Rare Holo'
+      } else if (style === 'cosmos') {
+        rarity = 'Rare Holo Cosmos'
+      }
     }
   }
 
@@ -225,6 +240,7 @@ function resolveFoilAndMaskUrls(
   return {
     maskUrl: `${POKE_HOLO_CDN}/foils/${fSet}/masks/upscaled/${filename}`,
     foilTextureUrl: `${POKE_HOLO_CDN}/foils/${fSet}/foils/upscaled/${filename}`,
+    resolvedRarity: rarity,
   }
 }
 
@@ -261,7 +277,7 @@ function tagCards(
 ): PokeCardItem[] {
   const skipMask = preset === 'basic'
   return slice.map((c) => {
-    const { maskUrl, foilTextureUrl } = resolveFoilAndMaskUrls(c, {
+    const { maskUrl, foilTextureUrl, resolvedRarity } = resolveFoilAndMaskUrls(c, {
       isReverse: opts?.isReverse,
       skipMask,
     })
@@ -270,6 +286,7 @@ function tagCards(
       sectionId,
       preset,
       clipVariant: opts?.noClip ? 'none' : resolveClipVariant(c, preset),
+      resolvedRarity,
       isReverse: opts?.isReverse,
       maskUrl,
       foilTextureUrl,

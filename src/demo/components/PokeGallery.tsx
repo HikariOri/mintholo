@@ -1,19 +1,13 @@
-import { Expand, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { HoloCard } from '../../holo'
+import { PokeHoloCard } from '../../holo'
 import type { PlaygroundSettings } from '../data/playground'
-import {
-  ALL_POKE_CARDS,
-  POKE_CARD_BACK_URL,
-  POKE_SECTIONS,
-} from '../data/pokeCards'
+import { ALL_POKE_CARDS, POKE_CARD_BACK_URL, POKE_SECTIONS } from '../data/pokeCards'
 import type { PokeCardItem } from '../data/pokeCards'
 import { useI18n } from '../i18n/useI18n'
 
 interface PokeGalleryProps {
   settings: PlaygroundSettings
-  selectedCardId: string | null
-  onSelectCard: (card: PokeCardItem) => void
 }
 
 export function PokeCardFace({ card }: { card: PokeCardItem }) {
@@ -42,11 +36,7 @@ export function PokeCardBack() {
   )
 }
 
-export function PokeGallery({
-  settings,
-  selectedCardId,
-  onSelectCard,
-}: PokeGalleryProps) {
+export function PokeGallery({ settings }: PokeGalleryProps) {
   const { t } = useI18n()
   const [query, setQuery] = useState('')
 
@@ -73,60 +63,37 @@ export function PokeGallery({
   const renderCardGrid = (cards: PokeCardItem[]) => (
     <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card) => {
-        const effectivePreset =
-          settings.presetOverride === 'default' ? card.preset : settings.presetOverride
-        const presetInfo = t.presets[effectivePreset]
-        const isSelected = selectedCardId === card.id
+        const uid = `${card.sectionId}-${card.id}`
+        const isCommon = card.sectionId === 'common'
 
         return (
-          <article key={`${card.sectionId}-${card.id}`} className="group flex flex-col items-center">
-            <div className="relative w-full max-w-[300px]">
-              {isSelected ? (
-                <div
-                  className="w-full rounded-[5.4%/3.8%] border border-dashed border-emerald-400/25 bg-white/[0.02]"
-                  style={{ aspectRatio: '63 / 88' }}
-                />
-              ) : (
-                <HoloCard
-                  layoutId={`mintholo-poke-${card.id}`}
-                  preset={effectivePreset}
-                  clipVariant={settings.presetOverride === 'default' ? card.clipVariant : 'none'}
-                  front={<PokeCardFace card={card} />}
-                  back={<PokeCardBack />}
-                  maskUrl={settings.useMask ? card.maskUrl : undefined}
-                  foilTextureUrl={settings.useMask ? card.foilTextureUrl : undefined}
-                  maxTilt={settings.maxTilt}
-                  spring={settings.spring}
-                  shineIntensity={settings.shineIntensity}
-                  gyroscope={settings.gyroscope}
-                  ariaLabel={`${t.gallery.inspectAriaPrefix} ${card.name} (${presetInfo.label})`}
-                  onClick={() => onSelectCard(card)}
-                />
-              )}
+          <article key={uid} className="flex flex-col items-center">
+            <div className="w-full max-w-[300px]">
+              <PokeHoloCard
+                uid={uid}
+                id={card.id}
+                name={card.name}
+                number={card.number}
+                set={card.set}
+                types={card.types}
+                subtypes={card.subtypes}
+                supertype={card.supertype}
+                rarity={isCommon ? 'Common' : card.resolvedRarity}
+                img={card.images.large}
+                back={POKE_CARD_BACK_URL}
+                foil={isCommon ? '' : (card.foilTextureUrl ?? '')}
+                mask={isCommon ? '' : (card.maskUrl ?? '')}
+                useMask={settings.useMask}
+              />
             </div>
 
             <div className="mt-3 flex w-full max-w-[300px] items-center justify-between gap-2 px-1">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h4 className="truncate text-sm font-semibold text-white">{card.name}</h4>
-                  <span className="shrink-0 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                    {presetInfo.badge}
-                  </span>
-                </div>
+                <h4 className="truncate text-sm font-semibold text-white">{card.name}</h4>
                 <p className="truncate font-mono text-[11px] text-slate-400">
-                  {card.set.toUpperCase()} #{card.number} · {card.rarity}
+                  {card.set.toUpperCase()} #{card.number} · {card.resolvedRarity}
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => onSelectCard(card)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-300"
-                title={t.gallery.inspectTitle}
-                aria-label={`${t.gallery.inspectAriaPrefix} ${card.name}`}
-              >
-                <Expand size={13} />
-              </button>
             </div>
           </article>
         )
