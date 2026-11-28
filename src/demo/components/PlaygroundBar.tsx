@@ -1,9 +1,9 @@
 import { Compass, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import type { GyroStatus, HoloPreset } from '../../holo'
-import { PRESET_META } from '../data/cards'
 import { DEFAULT_PLAYGROUND_SETTINGS } from '../data/playground'
 import type { PlaygroundSettings } from '../data/playground'
+import { useI18n } from '../i18n/useI18n'
 
 interface PlaygroundBarProps {
   settings: PlaygroundSettings
@@ -28,6 +28,7 @@ export function PlaygroundBar({
   gyroStatus,
   onToggleGyro,
 }: PlaygroundBarProps) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(true)
 
   const update = <K extends keyof PlaygroundSettings>(
@@ -39,7 +40,7 @@ export function PlaygroundBar({
 
   return (
     <section
-      aria-label="Holographic Physics Playground"
+      aria-label={t.playground.ariaLabel}
       className="rounded-2xl border border-white/10 bg-slate-900/65 shadow-2xl shadow-black/40 backdrop-blur-xl"
     >
       {/* Bar Header */}
@@ -54,11 +55,9 @@ export function PlaygroundBar({
           </span>
           <div>
             <h2 className="text-sm font-semibold tracking-tight text-white">
-              Physics &amp; Shader Studio
+              {t.playground.title}
             </h2>
-            <p className="text-xs text-slate-400">
-              Live-tune spring stiffness, damping, tilt angle, and foil presets
-            </p>
+            <p className="text-xs text-slate-400">{t.playground.subtitle}</p>
           </div>
         </button>
 
@@ -69,8 +68,8 @@ export function PlaygroundBar({
             disabled={gyroStatus === 'unsupported'}
             title={
               gyroStatus === 'unsupported'
-                ? 'Gyroscope unavailable on this device'
-                : 'Enable mobile tilt gyroscope'
+                ? t.playground.gyroUnsupportedTitle
+                : t.playground.gyroEnableTitle
             }
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
               settings.gyroscope
@@ -81,10 +80,10 @@ export function PlaygroundBar({
             <Compass size={14} />
             <span>
               {gyroStatus === 'unsupported'
-                ? 'Gyro N/A'
+                ? t.playground.gyroNA
                 : settings.gyroscope
-                  ? 'Gyro Active'
-                  : 'Enable Gyro'}
+                  ? t.playground.gyroActive
+                  : t.playground.gyroEnable}
             </span>
           </button>
 
@@ -94,7 +93,7 @@ export function PlaygroundBar({
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-white"
           >
             <RotateCcw size={13} />
-            <span>Reset</span>
+            <span>{t.playground.reset}</span>
           </button>
 
           <button
@@ -102,7 +101,7 @@ export function PlaygroundBar({
             onClick={() => setExpanded((prev) => !prev)}
             className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
-            {expanded ? 'Collapse' : 'Expand'}
+            {expanded ? t.playground.collapse : t.playground.expand}
           </button>
         </div>
       </div>
@@ -113,11 +112,12 @@ export function PlaygroundBar({
           <div className="mb-4 flex flex-wrap items-center gap-1.5">
             <span className="mr-1.5 flex items-center gap-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
               <Sparkles size={12} className="text-emerald-400" />
-              Foil Preset:
+              {t.playground.foilPreset}
             </span>
             {PRESET_OPTIONS.map((opt) => {
               const active = settings.presetOverride === opt
-              const label = opt === 'default' ? 'Card Default' : PRESET_META[opt].label
+              const label =
+                opt === 'default' ? t.playground.cardDefault : t.presets[opt].label
               return (
                 <button
                   key={opt}
@@ -139,7 +139,7 @@ export function PlaygroundBar({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Spring Stiffness</span>
+                <span className="text-slate-300">{t.playground.stiffness}</span>
                 <span className="font-mono text-emerald-300">{settings.spring.stiffness}</span>
               </div>
               <input
@@ -160,7 +160,7 @@ export function PlaygroundBar({
 
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Spring Damping</span>
+                <span className="text-slate-300">{t.playground.damping}</span>
                 <span className="font-mono text-emerald-300">{settings.spring.damping}</span>
               </div>
               <input
@@ -181,7 +181,7 @@ export function PlaygroundBar({
 
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Max Tilt Angle</span>
+                <span className="text-slate-300">{t.playground.maxTilt}</span>
                 <span className="font-mono text-emerald-300">{settings.maxTilt}°</span>
               </div>
               <input
@@ -197,7 +197,7 @@ export function PlaygroundBar({
 
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Shine Intensity</span>
+                <span className="text-slate-300">{t.playground.shineIntensity}</span>
                 <span className="font-mono text-emerald-300">
                   {Math.round(settings.shineIntensity * 100)}%
                 </span>
@@ -223,7 +223,7 @@ export function PlaygroundBar({
                 onChange={(e) => update('glare', e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-white/20 bg-slate-800 accent-emerald-400"
               />
-              <span>Specular Glare Layer</span>
+              <span>{t.playground.specularGlare}</span>
             </label>
 
             <label className="inline-flex cursor-pointer items-center gap-2">
@@ -233,7 +233,7 @@ export function PlaygroundBar({
                 onChange={(e) => update('useMask', e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-white/20 bg-slate-800 accent-emerald-400"
               />
-              <span>Alpha Foil Masks (Reverse / Gold)</span>
+              <span>{t.playground.alphaMasks}</span>
             </label>
           </div>
         </div>

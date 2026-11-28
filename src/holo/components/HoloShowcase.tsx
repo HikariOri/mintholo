@@ -1,8 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { RotateCw, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { HoloShowcaseProps } from '../types'
+import type { HoloShowcaseLabels, HoloShowcaseProps } from '../types'
 import { HoloCard } from './HoloCard'
+
+const DEFAULT_LABELS: Required<HoloShowcaseLabels> = {
+  dialogAriaLabel: 'Holographic card inspection',
+  flipCard: 'Flip Card',
+  showFront: 'Show Front',
+  glareOn: 'Glare On',
+  glareOff: 'Glare Off',
+  close: 'Close',
+}
 
 function ShowcaseDialog({
   layoutId,
@@ -10,9 +19,12 @@ function ShowcaseDialog({
   cardProps,
   caption,
   defaultFlipped = false,
+  labels,
 }: Omit<HoloShowcaseProps, 'open'>) {
   const [flipped, setFlipped] = useState(defaultFlipped)
   const [glareEnabled, setGlareEnabled] = useState(cardProps.glare ?? true)
+
+  const t = { ...DEFAULT_LABELS, ...labels }
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -33,7 +45,7 @@ function ShowcaseDialog({
       className="mh-showcase"
       role="dialog"
       aria-modal="true"
-      aria-label="Holographic card inspection"
+      aria-label={t.dialogAriaLabel}
     >
       <motion.div
         className="mh-showcase__backdrop"
@@ -80,7 +92,7 @@ function ShowcaseDialog({
                 onClick={() => setFlipped((prev) => !prev)}
               >
                 <RotateCw size={15} />
-                <span>{flipped ? 'Show Front' : 'Flip Card'}</span>
+                <span>{flipped ? t.showFront : t.flipCard}</span>
                 <kbd className="mh-showcase__kbd">F</kbd>
               </button>
             )}
@@ -92,7 +104,7 @@ function ShowcaseDialog({
               onClick={() => setGlareEnabled((prev) => !prev)}
             >
               <Sparkles size={15} />
-              <span>Glare {glareEnabled ? 'On' : 'Off'}</span>
+              <span>{glareEnabled ? t.glareOn : t.glareOff}</span>
             </button>
 
             <button
@@ -101,7 +113,7 @@ function ShowcaseDialog({
               onClick={onClose}
             >
               <X size={15} />
-              <span>Close</span>
+              <span>{t.close}</span>
               <kbd className="mh-showcase__kbd">Esc</kbd>
             </button>
           </div>

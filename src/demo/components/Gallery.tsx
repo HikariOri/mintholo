@@ -1,9 +1,9 @@
 import { Expand } from 'lucide-react'
 import { HoloCard } from '../../holo'
 import type { DemoCardData } from '../data/cards'
-import { PRESET_META } from '../data/cards'
-import { CardBack, CardFront } from './CardFace'
 import type { PlaygroundSettings } from '../data/playground'
+import { useI18n } from '../i18n/useI18n'
+import { CardBack, CardFront } from './CardFace'
 
 interface GalleryProps {
   cards: DemoCardData[]
@@ -18,12 +18,15 @@ export function Gallery({
   selectedCardId,
   onSelectCard,
 }: GalleryProps) {
+  const { t } = useI18n()
+
   return (
     <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card) => {
         const effectivePreset =
           settings.presetOverride === 'default' ? card.preset : settings.presetOverride
-        const presetInfo = PRESET_META[effectivePreset]
+        const presetInfo = t.presets[effectivePreset]
+        const copy = t.cards[card.id] ?? card
         const isSelected = selectedCardId === card.id
 
         return (
@@ -47,7 +50,7 @@ export function Gallery({
                   glare={settings.glare}
                   shineIntensity={settings.shineIntensity}
                   gyroscope={settings.gyroscope}
-                  ariaLabel={`Inspect ${card.name} (${presetInfo.label})`}
+                  ariaLabel={`${t.gallery.inspectAriaPrefix} ${copy.name} (${presetInfo.label})`}
                   onClick={() => onSelectCard(card)}
                 />
               )}
@@ -57,13 +60,13 @@ export function Gallery({
             <div className="mt-4 flex w-full max-w-[300px] items-start justify-between gap-2 px-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-white">{card.name}</h3>
+                  <h3 className="text-sm font-semibold text-white">{copy.name}</h3>
                   <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
                     {presetInfo.badge}
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  {card.techniqueNote}
+                  {copy.techniqueNote}
                 </p>
               </div>
 
@@ -71,8 +74,8 @@ export function Gallery({
                 type="button"
                 onClick={() => onSelectCard(card)}
                 className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-300"
-                title="Inspect & flip in Showcase"
-                aria-label={`Inspect ${card.name}`}
+                title={t.gallery.inspectTitle}
+                aria-label={`${t.gallery.inspectAriaPrefix} ${copy.name}`}
               >
                 <Expand size={13} />
               </button>

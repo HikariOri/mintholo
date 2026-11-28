@@ -68,6 +68,15 @@ export interface HoloCardProps {
   className?: string
 }
 
+export interface HoloShowcaseLabels {
+  dialogAriaLabel?: string
+  flipCard?: string
+  showFront?: string
+  glareOn?: string
+  glareOff?: string
+  close?: string
+}
+
 export interface HoloShowcaseProps {
   /** Whether the showcase overlay is open */
   open: boolean
@@ -81,4 +90,6 @@ export interface HoloShowcaseProps {
   caption?: ReactNode
   /** Initial flipped state */
   defaultFlipped?: boolean
+  /** Optional localized UI labels for showcase controls */
+  labels?: HoloShowcaseLabels
 }

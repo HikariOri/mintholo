@@ -13,6 +13,7 @@ export { useGyroscope } from './hooks/useGyroscope'
 export type {
   HoloCardProps,
   HoloPreset,
+  HoloShowcaseLabels,
   HoloShowcaseProps,
   SpringConfig,
   TiltTelemetry,

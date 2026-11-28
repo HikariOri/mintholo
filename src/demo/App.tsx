@@ -1,18 +1,21 @@
-import { Layers, MousePointerClick, Sparkles, Zap } from 'lucide-react'
+import { Globe, Layers, MousePointerClick, Sparkles, Zap } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { HoloCard, HoloShowcase, useGyroscope } from '../holo'
 import type { HoloPreset } from '../holo'
 import { CardBack, CardFront } from './components/CardFace'
 import { Gallery } from './components/Gallery'
 import { PlaygroundBar } from './components/PlaygroundBar'
+import { DEMO_CARDS } from './data/cards'
+import type { DemoCardData } from './data/cards'
 import { DEFAULT_PLAYGROUND_SETTINGS } from './data/playground'
 import type { PlaygroundSettings } from './data/playground'
-import { DEMO_CARDS, PRESET_META } from './data/cards'
-import type { DemoCardData } from './data/cards'
+import { LOCALE_OPTIONS } from './i18n/translations'
+import { useI18n } from './i18n/useI18n'
 
 const HERO_PRESETS: HoloPreset[] = ['prism', 'cosmos', 'gold', 'reverse', 'radiant', 'basic']
 
 export function App() {
+  const { locale, setLocale, t } = useI18n()
   const [settings, setSettings] = useState<PlaygroundSettings>(DEFAULT_PLAYGROUND_SETTINGS)
   const [selectedCard, setSelectedCard] = useState<DemoCardData | null>(null)
   const [heroPreset, setHeroPreset] = useState<HoloPreset>('prism')
@@ -37,6 +40,7 @@ export function App() {
       ? selectedCard.preset
       : settings.presetOverride
     : 'prism'
+  const selectedCopy = selectedCard ? (t.cards[selectedCard.id] ?? selectedCard) : null
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#07090e] text-slate-100">
@@ -52,7 +56,7 @@ export function App() {
 
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-white/8 bg-[#07090e]/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-400/35 bg-gradient-to-br from-emerald-400/25 to-cyan-400/10 text-emerald-300 shadow-inner">
               <Sparkles size={16} />
@@ -61,20 +65,51 @@ export function App() {
               Mint<span className="text-emerald-400">Holo</span>
             </span>
             <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
-              Pure CSS · Zero WebGL
+              {t.nav.tag}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300 md:inline-flex">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300 lg:inline-flex">
               <Zap size={12} />
-              Motion Spring · 0 Re-renders
+              {t.nav.perfBadge}
             </span>
+
+            {/* Language Switcher (EN / 中文 / 日本語) */}
+            <div
+              role="group"
+              aria-label="Language switcher"
+              className="inline-flex items-center gap-0.5 rounded-full border border-white/12 bg-white/[0.04] p-0.5"
+            >
+              <span className="hidden pl-2 pr-1 text-slate-400 sm:inline-flex">
+                <Globe size={12} />
+              </span>
+              {LOCALE_OPTIONS.map((opt) => {
+                const active = locale === opt.code
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    aria-pressed={active}
+                    title={opt.nativeName}
+                    onClick={() => setLocale(opt.code)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                      active
+                        ? 'bg-emerald-400/20 text-emerald-200 shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+
             <a
               href="#gallery"
-              className="rounded-full border border-white/12 bg-white/6 px-3.5 py-1.5 font-medium text-slate-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/12 hover:text-emerald-200"
+              className="hidden rounded-full border border-white/12 bg-white/6 px-3.5 py-1.5 font-medium text-slate-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/12 hover:text-emerald-200 sm:inline-block"
             >
-              Gallery
+              {t.nav.gallery}
             </a>
           </div>
         </div>
@@ -86,26 +121,24 @@ export function App() {
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
               <Layers size={13} />
-              <span>React 19 + Motion Spring + Pure CSS Foil Shaders</span>
+              <span>{t.hero.pill}</span>
             </div>
 
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
-              Tactile 3D Holographic Cards,{' '}
+            <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.2rem] lg:leading-[1.12]">
+              {t.hero.titleLead}{' '}
               <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
-                Pure CSS Physics.
+                {t.hero.titleHighlight}
               </span>
             </h1>
 
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300/90 sm:text-base">
-              MintHolo recreates physical trading-card diffraction gratings, Safari-safe alpha
-              foil masks, and dual-plane cosmic sparkle at 60fps — driven by spring-interpolated
-              CSS custom properties with zero WebGL and zero React re-renders during tilt.
+              {t.hero.description}
             </p>
 
             {/* Quick Hero Preset Switcher */}
             <div className="mt-6">
               <div className="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                Try live shader preset on featured card
+                {t.hero.presetLabel}
               </div>
               <div className="flex flex-wrap gap-2">
                 {HERO_PRESETS.map((preset) => {
@@ -121,20 +154,20 @@ export function App() {
                           : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.08]'
                       }`}
                     >
-                      {PRESET_META[preset].label}
+                      {t.presets[preset].label}
                     </button>
                   )
                 })}
               </div>
               <p className="mt-2.5 text-xs text-slate-400">
-                {PRESET_META[heroPreset].description}
+                {t.presets[heroPreset].description}
               </p>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1.5">
                 <MousePointerClick size={13} className="text-emerald-400" />
-                Hover to tilt · Click featured card to flip 180°
+                {t.hero.hint}
               </span>
             </div>
           </div>
@@ -159,7 +192,7 @@ export function App() {
                 glare={settings.glare}
                 shineIntensity={settings.shineIntensity}
                 gyroscope={settings.gyroscope}
-                ariaLabel="Featured interactive holographic card — click to flip"
+                ariaLabel={t.hero.featuredAriaLabel}
                 onClick={() => setHeroFlipped((prev) => !prev)}
               />
             </div>
@@ -171,7 +204,7 @@ export function App() {
                 onClick={() => setHeroFlipped((prev) => !prev)}
                 className="text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 hover:text-emerald-200"
               >
-                {heroFlipped ? 'Show Front' : 'Flip 180°'}
+                {heroFlipped ? t.hero.showFront : t.hero.flipToBack}
               </button>
             </div>
           </div>
@@ -192,18 +225,20 @@ export function App() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-white">
-                Collector Foil Showcase
+                {t.gallery.title}
               </h2>
               <p className="mt-1 text-sm text-slate-400">
-                Click any card to launch the shared-element{' '}
+                {t.gallery.subtitleBefore}{' '}
                 <code className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-xs text-emerald-300">
                   HoloShowcase
                 </code>{' '}
-                inspector. Double-click or press <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">F</kbd> to flip.
+                {t.gallery.subtitleMiddle}{' '}
+                <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">F</kbd>{' '}
+                {t.gallery.subtitleAfter}
               </p>
             </div>
             <div className="font-mono text-xs text-slate-400">
-              {DEMO_CARDS.length} Curated Presets
+              {DEMO_CARDS.length} {t.gallery.countSuffix}
             </div>
           </div>
 
@@ -220,13 +255,10 @@ export function App() {
       <footer className="border-t border-white/8 bg-black/30 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
           <div>
-            <span className="font-semibold text-slate-300">MintHolo</span> — Core engine isolated
-            in <code className="text-emerald-400/80">src/holo/</code> for future npm library
-            extraction.
+            <span className="font-semibold text-slate-300">MintHolo</span> — {t.footer.coreBefore}{' '}
+            <code className="text-emerald-400/80">src/holo/</code> {t.footer.coreAfter}
           </div>
-          <div className="font-mono">
-            CSS Vars + Motion Spring · Safari Alpha Mask Safe
-          </div>
+          <div className="font-mono">{t.footer.techNote}</div>
         </div>
       </footer>
 
@@ -235,6 +267,7 @@ export function App() {
         open={selectedCard !== null}
         layoutId={selectedCard ? `mintholo-card-${selectedCard.id}` : 'mintholo-empty'}
         onClose={() => setSelectedCard(null)}
+        labels={t.showcase}
         cardProps={{
           preset: showcasePreset,
           front: selectedCard ? <CardFront card={selectedCard} /> : null,
@@ -248,15 +281,16 @@ export function App() {
           gyroscope: settings.gyroscope,
         }}
         caption={
-          selectedCard && (
+          selectedCard &&
+          selectedCopy && (
             <div className="space-y-1">
               <div className="flex items-center justify-center gap-2">
-                <span className="text-base font-bold text-white">{selectedCard.name}</span>
+                <span className="text-base font-bold text-white">{selectedCopy.name}</span>
                 <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
-                  {PRESET_META[showcasePreset].label}
+                  {t.presets[showcasePreset].label}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">{selectedCard.techniqueNote}</p>
+              <p className="text-xs text-slate-400">{selectedCopy.techniqueNote}</p>
             </div>
           )
         }
