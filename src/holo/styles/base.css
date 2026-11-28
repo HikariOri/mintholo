@@ -25,8 +25,8 @@
   --card-scale: 1;
   --shine-intensity: 1;
   --card-radius: 5.4% / 3.8%;
-  --foil-grain: url('/textures/holo-grain.png');
-  --cosmos-tex: url('/textures/cosmos-stars.png');
+  --foil-grain: url('../assets/holo-grain.png');
+  --cosmos-tex: url('../assets/cosmos-stars.png');
 
   position: relative;
   display: block;

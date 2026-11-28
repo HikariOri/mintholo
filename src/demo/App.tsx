@@ -181,9 +181,9 @@ export function App() {
                 back={<CardBack />}
                 maskUrl={
                   heroPreset === 'reverse'
-                    ? '/masks/reverse-frame.png'
+                    ? `${import.meta.env.BASE_URL}masks/reverse-frame.png`
                     : heroPreset === 'gold'
-                      ? '/masks/gold-etch.png'
+                      ? `${import.meta.env.BASE_URL}masks/gold-etch.png`
                       : undefined
                 }
                 flipped={heroFlipped}

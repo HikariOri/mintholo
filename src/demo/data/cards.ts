@@ -53,6 +53,8 @@ export const PRESET_META: Record<
   },
 }
 
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
 export const DEMO_CARDS: DemoCardData[] = [
   {
     id: 'prism-drake',
@@ -63,7 +65,7 @@ export const DEMO_CARDS: DemoCardData[] = [
     element: 'PRISM',
     power: 320,
     preset: 'prism',
-    image: '/cards/prism-drake.jpg',
+    image: asset('cards/prism-drake.jpg'),
     frameStyle: 'full-art',
     accent: '#34d399',
     flavor: 'Refracts twilight into seven spectral blades before a single wingbeat lands.',
@@ -78,7 +80,7 @@ export const DEMO_CARDS: DemoCardData[] = [
     element: 'ASTRAL',
     power: 290,
     preset: 'cosmos',
-    image: '/cards/cosmos-fox.jpg',
+    image: asset('cards/cosmos-fox.jpg'),
     frameStyle: 'full-art',
     accent: '#38bdf8',
     flavor: 'Nine tails braided from collapsed nebulae that shimmer as the observer turns.',
@@ -93,8 +95,8 @@ export const DEMO_CARDS: DemoCardData[] = [
     element: 'SOLAR',
     power: 360,
     preset: 'gold',
-    image: '/cards/gold-sentinel.jpg',
-    maskUrl: '/masks/gold-etch.png',
+    image: asset('cards/gold-sentinel.jpg'),
+    maskUrl: asset('masks/gold-etch.png'),
     frameStyle: 'full-art',
     accent: '#fbbf24',
     flavor: 'Forged in volcanic glass and gilded with ancient guilloché light-seals.',
@@ -109,8 +111,8 @@ export const DEMO_CARDS: DemoCardData[] = [
     element: 'FLORA',
     power: 240,
     preset: 'reverse',
-    image: '/cards/reverse-spirit.jpg',
-    maskUrl: '/masks/reverse-frame.png',
+    image: asset('cards/reverse-spirit.jpg'),
+    maskUrl: asset('masks/reverse-frame.png'),
     frameStyle: 'framed',
     accent: '#6ee7b7',
     flavor: 'Where moonlight touches the silver bezel, the sanctuary awakens in emerald.',
@@ -125,7 +127,7 @@ export const DEMO_CARDS: DemoCardData[] = [
     element: 'CYBER',
     power: 310,
     preset: 'radiant',
-    image: '/cards/radiant-mantis.jpg',
+    image: asset('cards/radiant-mantis.jpg'),
     frameStyle: 'full-art',
     accent: '#f472b6',
     flavor: 'Slices through cross-polarized light beams at sub-millisecond reflexes.',
@@ -140,7 +142,7 @@ export const DEMO_CARDS: DemoCardData[] = [
     element: 'AETHER',
     power: 210,
     preset: 'basic',
-    image: '/cards/basic-owl.jpg',
+    image: asset('cards/basic-owl.jpg'),
     frameStyle: 'framed',
     accent: '#cbd5e1',
     flavor: 'Keeps silent watch over the brass meridian under a soft satin glaze.',
