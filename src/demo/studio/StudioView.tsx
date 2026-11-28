@@ -1,10 +1,7 @@
-import { Box, Check, Copy, Layers, RotateCcw, Search, Upload, X } from 'lucide-react'
+import { Check, Copy, Layers, RotateCcw, Search, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { PokeHoloCard } from '../../holo'
-import { exportCardToBlenderZip } from '../blender/exportBlenderZip'
-import type { ExportStage } from '../blender/exportBlenderZip'
-import type { BlenderCardInput } from '../blender/shaderMapper'
 import {
   ALL_POKE_CARDS,
   POKE_CARD_BACK_URL,
@@ -113,32 +110,6 @@ export function StudioView() {
   const st = t.studio
 
   const [activeTab, setActiveTab] = useState<StudioTab>('dissector')
-  const [exportState, setExportState] = useState<{ key: string; stage: ExportStage }>({
-    key: '',
-    stage: 'idle',
-  })
-
-  const handleExportBlender = useCallback(async (key: string, input: BlenderCardInput) => {
-    setExportState({ key, stage: 'fetching' })
-    try {
-      await exportCardToBlenderZip(input, (stage) => {
-        setExportState({ key, stage })
-      })
-      window.setTimeout(() => {
-        setExportState((prev) => (prev.key === key ? { key: '', stage: 'idle' } : prev))
-      }, 2200)
-    } catch {
-      setExportState({ key, stage: 'error' })
-      window.setTimeout(() => {
-        setExportState((prev) => (prev.key === key ? { key: '', stage: 'idle' } : prev))
-      }, 2600)
-    }
-  }, [])
-
-  const getExportLabel = (key: string, defaultLabel: string) => {
-    if (exportState.key !== key || exportState.stage === 'idle') return defaultLabel
-    return st.blender[exportState.stage]
-  }
 
   // ==================== TAB 1: 3D LAYER DISSECTOR ====================
   const [dissectorCard, setDissectorCard] = useState<PokeCardItem>(POKE_SHOWCASE_CARD)
@@ -556,43 +527,17 @@ export function StudioView() {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={exportState.stage === 'fetching' || exportState.stage === 'converting' || exportState.stage === 'packaging'}
-                    onClick={() =>
-                      void handleExportBlender(`dis-${dissectorCard.id}`, {
-                        id: dissectorCard.id,
-                        name: dissectorCard.name,
-                        set: dissectorCard.set,
-                        number: dissectorCard.number,
-                        supertype: dissectorCard.supertype,
-                        subtypes: dissectorCard.subtypes ?? ['basic'],
-                        rarity: isCommonDissector ? 'Common' : dissectorCard.resolvedRarity,
-                        frontUrl: dissectorCard.images.large,
-                        maskUrl: layers.mask && !isCommonDissector ? dissectorCard.maskUrl : undefined,
-                        foilUrl: layers.foil && !isCommonDissector ? dissectorCard.foilTextureUrl : undefined,
-                        clipVariant: dissectorCard.clipVariant,
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#2a2d34] bg-[#1e2127] px-2.5 py-1.5 text-xs text-[#f3efe6] transition hover:border-[#d8c39e] disabled:opacity-50"
-                  >
-                    <Box size={13} className="text-[#d8c39e]" />
-                    <span>{getExportLabel(`dis-${dissectorCard.id}`, st.blender.exportBtn)}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExplodePx((prev) => (prev > 0 ? 0 : 42))
-                      setOrbit({ y: -36, x: 16 })
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#d8c39e] bg-[#d8c39e]/14 px-3 py-1.5 text-xs font-medium text-[#f3efe6] transition hover:bg-[#d8c39e]/22"
-                  >
-                    <Layers size={13} />
-                    <span>{exploded ? st.dissector.collapseBtn : st.dissector.explodeBtn}</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExplodePx((prev) => (prev > 0 ? 0 : 42))
+                    setOrbit({ y: -36, x: 16 })
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#d8c39e] bg-[#d8c39e]/14 px-3 py-1.5 text-xs font-medium text-[#f3efe6] transition hover:bg-[#d8c39e]/22"
+                >
+                  <Layers size={13} />
+                  <span>{exploded ? st.dissector.collapseBtn : st.dissector.explodeBtn}</span>
+                </button>
               </div>
 
               <div className="border-t border-[#2a2d34] pt-4">
@@ -876,29 +821,6 @@ export function StudioView() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={exportState.stage === 'fetching' || exportState.stage === 'converting' || exportState.stage === 'packaging'}
-                onClick={() =>
-                  void handleExportBlender('sandbox-custom', {
-                    id: 'custom-card-001',
-                    name: sbState.artName.replace(/\.[^.]+$/, '') || 'custom-card',
-                    set: 'custom',
-                    number: sbRarity.tg ? 'TG01' : '001',
-                    supertype: sbSupertype,
-                    subtypes: sbSubtypes.split(' '),
-                    rarity: sbRarity.rarity,
-                    frontUrl: sbState.artUrl,
-                    maskUrl: sbState.maskUrl || undefined,
-                    foilUrl: sbState.foilUrl || undefined,
-                    clipVariant: 'none',
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#d8c39e] bg-[#d8c39e]/14 px-3 py-1.5 text-xs font-medium text-[#f3efe6] hover:bg-[#d8c39e]/22 disabled:opacity-50"
-              >
-                <Box size={13} className="text-[#d8c39e]" />
-                <span>{getExportLabel('sandbox-custom', st.blender.exportBtn)}</span>
-              </button>
-              <button
-                type="button"
                 onClick={() =>
                   setSbState((prev) => ({
                     ...prev,
@@ -1096,38 +1018,13 @@ export function StudioView() {
                         </button>
                       </td>
                       <td className="px-3 py-2">
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => sendToDissector(c)}
-                            className="rounded border border-[#d8c39e]/70 bg-[#d8c39e]/12 px-2.5 py-1 text-[11px] text-[#f3efe6] hover:bg-[#d8c39e]/22"
-                          >
-                            {st.matrix.dissectBtn}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={exportState.stage === 'fetching' || exportState.stage === 'converting' || exportState.stage === 'packaging'}
-                            onClick={() =>
-                              void handleExportBlender(`mat-${c.id}`, {
-                                id: c.id,
-                                name: c.name,
-                                set: c.set,
-                                number: c.number,
-                                supertype: c.supertype,
-                                subtypes: c.subtypes ?? ['basic'],
-                                rarity: c.sectionId === 'common' ? 'Common' : c.resolvedRarity,
-                                frontUrl: c.images.large,
-                                maskUrl: c.sectionId === 'common' ? undefined : c.maskUrl,
-                                foilUrl: c.sectionId === 'common' ? undefined : c.foilTextureUrl,
-                                clipVariant: c.clipVariant,
-                              })
-                            }
-                            className="inline-flex items-center gap-1 rounded border border-[#2a2d34] bg-[#1e2127] px-2 py-1 text-[11px] text-[#b9bec8] hover:border-[#d8c39e] hover:text-[#f3efe6] disabled:opacity-50"
-                          >
-                            <Box size={11} className="text-[#d8c39e]" />
-                            <span>{getExportLabel(`mat-${c.id}`, st.blender.exportShort)}</span>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => sendToDissector(c)}
+                          className="rounded border border-[#d8c39e]/70 bg-[#d8c39e]/12 px-2.5 py-1 text-[11px] text-[#f3efe6] hover:bg-[#d8c39e]/22"
+                        >
+                          {st.matrix.dissectBtn}
+                        </button>
                       </td>
                     </tr>
                   ))}
