@@ -401,7 +401,11 @@ export function StudioView() {
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* Left Stage */}
-            <section className="mh-lighttable relative flex flex-col items-center justify-between overflow-hidden rounded-xl border border-[#2a2d34] bg-[#16181c] p-5 lg:col-span-7">
+            <section
+              className={`mh-lighttable relative flex flex-col items-center justify-between rounded-xl border border-[#2a2d34] bg-[#16181c] p-5 lg:col-span-7 ${
+                exploded ? 'overflow-hidden' : ''
+              }`}
+            >
               <p className="mb-2 text-center text-xs text-[#7e8490]">
                 {exploded ? st.dissector.hintExploded : st.dissector.hintFlat}
               </p>
