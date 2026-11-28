@@ -51,7 +51,6 @@ export interface LocaleDictionary {
     damping: string
     maxTilt: string
     shineIntensity: string
-    specularGlare: string
     alphaMasks: string
   }
   gallery: {

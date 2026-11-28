@@ -47,7 +47,6 @@ export const TRANSLATIONS: Record<Locale, LocaleDictionary> = {
       damping: 'Spring Damping',
       maxTilt: 'Max Tilt Angle',
       shineIntensity: 'Shine Intensity',
-      specularGlare: 'Specular Glare Layer',
       alphaMasks: 'Alpha Foil Masks (Reverse / Gold)',
     },
     gallery: {
@@ -68,8 +67,6 @@ export const TRANSLATIONS: Record<Locale, LocaleDictionary> = {
       dialogAriaLabel: 'Holographic card inspection',
       flipCard: 'Flip Card',
       showFront: 'Show Front',
-      glareOn: 'Glare On',
-      glareOff: 'Glare Off',
       close: 'Close',
     },
     footer: {
@@ -260,7 +257,6 @@ export const TRANSLATIONS: Record<Locale, LocaleDictionary> = {
       damping: '弹簧阻尼',
       maxTilt: '最大倾斜角',
       shineIntensity: '全息光效强度',
-      specularGlare: '顶层镜面高光',
       alphaMasks: 'Alpha 局部发光遮罩（Reverse / Gold）',
     },
     gallery: {
@@ -281,8 +277,6 @@ export const TRANSLATIONS: Record<Locale, LocaleDictionary> = {
       dialogAriaLabel: '全息卡牌聚焦检视',
       flipCard: '翻转卡背',
       showFront: '翻回卡面',
-      glareOn: '高光：开',
-      glareOff: '高光：关',
       close: '关闭',
     },
     footer: {
@@ -473,7 +467,6 @@ export const TRANSLATIONS: Record<Locale, LocaleDictionary> = {
       damping: 'スプリング減衰',
       maxTilt: '最大傾斜角',
       shineIntensity: 'ホロ光沢強度',
-      specularGlare: 'トップグレア層',
       alphaMasks: 'Alpha 箔マスク（Reverse / Gold）',
     },
     gallery: {
@@ -494,8 +487,6 @@ export const TRANSLATIONS: Record<Locale, LocaleDictionary> = {
       dialogAriaLabel: 'ホログラフィックカード拡大ビュー',
       flipCard: '裏面を見る',
       showFront: '表面に戻す',
-      glareOn: 'グレア：オン',
-      glareOff: 'グレア：オフ',
       close: '閉じる',
     },
     footer: {

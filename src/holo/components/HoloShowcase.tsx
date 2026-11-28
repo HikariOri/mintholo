@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { RotateCw, Sparkles, X } from 'lucide-react'
+import { RotateCw, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { resetGyroBaseline } from '../hooks/useGyroscope'
 import type { HoloShowcaseLabels, HoloShowcaseProps } from '../types'
@@ -9,8 +9,6 @@ const DEFAULT_LABELS: Required<HoloShowcaseLabels> = {
   dialogAriaLabel: 'Holographic card inspection',
   flipCard: 'Flip Card',
   showFront: 'Show Front',
-  glareOn: 'Glare On',
-  glareOff: 'Glare Off',
   close: 'Close',
 }
 
@@ -23,7 +21,6 @@ function ShowcaseDialog({
   labels,
 }: Omit<HoloShowcaseProps, 'open'>) {
   const [flipped, setFlipped] = useState(defaultFlipped)
-  const [glareEnabled, setGlareEnabled] = useState(cardProps.glare ?? true)
 
   const t = { ...DEFAULT_LABELS, ...labels }
 
@@ -84,7 +81,6 @@ function ShowcaseDialog({
             active
             gyroscope
             flipped={flipped}
-            glare={glareEnabled}
             maxTilt={Math.max(cardProps.maxTilt ?? 16, 20)}
             onDoubleClick={() => {
               if (cardProps.back) setFlipped((prev) => !prev)
@@ -114,16 +110,6 @@ function ShowcaseDialog({
                 <kbd className="mh-showcase__kbd">F</kbd>
               </button>
             )}
-
-            <button
-              type="button"
-              className="mh-showcase__btn"
-              data-pressed={glareEnabled ? 'true' : 'false'}
-              onClick={() => setGlareEnabled((prev) => !prev)}
-            >
-              <Sparkles size={15} />
-              <span>{glareEnabled ? t.glareOn : t.glareOff}</span>
-            </button>
 
             <button
               type="button"

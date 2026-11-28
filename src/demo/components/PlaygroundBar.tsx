@@ -225,16 +225,6 @@ export function PlaygroundBar({
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
-                checked={settings.glare}
-                onChange={(e) => update('glare', e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-white/20 bg-slate-800 accent-emerald-400"
-              />
-              <span>{t.playground.specularGlare}</span>
-            </label>
-
-            <label className="inline-flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
                 checked={settings.useMask}
                 onChange={(e) => update('useMask', e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-white/20 bg-slate-800 accent-emerald-400"

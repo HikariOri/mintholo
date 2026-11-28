@@ -96,7 +96,6 @@ export function PokeGallery({
                   maskUrl={settings.useMask ? card.maskUrl : undefined}
                   maxTilt={settings.maxTilt}
                   spring={settings.spring}
-                  glare={settings.glare}
                   shineIntensity={settings.shineIntensity}
                   gyroscope={settings.gyroscope}
                   ariaLabel={`${t.gallery.inspectAriaPrefix} ${card.name} (${presetInfo.label})`}

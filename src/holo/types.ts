@@ -82,8 +82,6 @@ export interface HoloShowcaseLabels {
   dialogAriaLabel?: string
   flipCard?: string
   showFront?: string
-  glareOn?: string
-  glareOff?: string
   close?: string
 }
 

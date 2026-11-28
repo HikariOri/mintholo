@@ -260,7 +260,6 @@ export function App() {
                 flipped={heroFlipped}
                 maxTilt={settings.maxTilt}
                 spring={settings.spring}
-                glare={settings.glare}
                 shineIntensity={settings.shineIntensity}
                 gyroscope={settings.gyroscope}
                 ariaLabel={t.hero.featuredAriaLabel}
@@ -424,7 +423,6 @@ export function App() {
             : undefined,
           maxTilt: Math.max(settings.maxTilt, 20),
           spring: settings.spring,
-          glare: settings.glare,
           shineIntensity: settings.shineIntensity,
           gyroscope: true,
         }}
