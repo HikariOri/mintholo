@@ -54,6 +54,8 @@ export interface HoloCardProps {
   spring?: SpringConfig
   /** Flip the card 180deg around Y-axis to reveal the back */
   flipped?: boolean
+  /** Perform a 360deg Y-axis spin on mount (used for showcase entrance) */
+  spinOnMount?: boolean
   /** Showcase / focused state (keeps foil subtly alive and elevates shadow) */
   active?: boolean
   /** Enable specular glare coating layer. Default: true */

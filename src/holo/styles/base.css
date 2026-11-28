@@ -122,17 +122,15 @@
   transform-style: preserve-3d;
   /* Exact pokemon-cards-css axis order: rotateY(--rotate-x) rotateX(--rotate-y) */
   transform: rotateY(var(--rotate-x)) rotateX(var(--rotate-y));
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.mh-card[data-interacting='true'] .mh-card__rotator {
-  transition: none;
-}
-
-.mh-card[data-flipped='true'] .mh-card__rotator {
-  transform: rotateY(calc(var(--rotate-x) + 180deg)) rotateX(var(--rotate-y));
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+.mh-card__flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .mh-card__front,
@@ -369,12 +367,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mh-card__translater,
-  .mh-card__rotator {
+  .mh-card__rotator,
+  .mh-card__flipper {
     transform: none !important;
     transition: none !important;
   }
 
-  .mh-card[data-flipped='true'] .mh-card__rotator {
+  .mh-card[data-flipped='true'] .mh-card__flipper {
     transform: rotateY(180deg) !important;
   }
 

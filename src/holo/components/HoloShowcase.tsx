@@ -55,24 +55,14 @@ function ShowcaseDialog({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.28 }}
+        transition={{ duration: 0.24 }}
         onClick={onClose}
       />
 
       <div className="mh-showcase__stage" onClick={onClose}>
-        {/* Signature pokemon-cards-css 360deg spring spin pop-in */}
-        <motion.div
+        {/* Clean container without conflicting scale/rotateY so layoutId FLIPs smoothly */}
+        <div
           className="mh-showcase__card-wrap"
-          style={{ perspective: 1000 }}
-          initial={{ scale: 0.72, rotateY: -360, opacity: 0.6 }}
-          animate={{ scale: 1, rotateY: 0, opacity: 1 }}
-          exit={{ scale: 0.82, opacity: 0 }}
-          transition={{
-            type: 'spring',
-            stiffness: 115,
-            damping: 20,
-            mass: 1,
-          }}
           onClick={(e) => e.stopPropagation()}
         >
           <HoloCard
@@ -80,20 +70,21 @@ function ShowcaseDialog({
             layoutId={layoutId}
             active
             gyroscope
+            spinOnMount
             flipped={flipped}
-            maxTilt={Math.max(cardProps.maxTilt ?? 16, 20)}
+            maxTilt={Math.max(cardProps.maxTilt ?? 14, 18)}
             onDoubleClick={() => {
               if (cardProps.back) setFlipped((prev) => !prev)
             }}
           />
-        </motion.div>
+        </div>
 
         <motion.div
           className="mh-showcase__hud"
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 10 }}
-          transition={{ duration: 0.25, delay: 0.1 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.2, delay: 0.08 }}
           onClick={(e) => e.stopPropagation()}
         >
           {caption && <div className="mh-showcase__caption">{caption}</div>}
