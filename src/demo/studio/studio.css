@@ -1,0 +1,152 @@
+/* ==========================================================================
+   MintHolo Optical Studio — True 5-Plane 3D Exploded Layer Stack
+   Independent sibling planes in preserve-3d Z-space (no mix-blend flattening)
+   ========================================================================== */
+
+.mh-checker {
+  background-color: #15171b;
+  background-image:
+    linear-gradient(45deg, #22262e 25%, transparent 25%),
+    linear-gradient(-45deg, #22262e 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #22262e 75%),
+    linear-gradient(-45deg, transparent 75%, #22262e 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.studio-stage-host .card {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.studio-flat-host[data-hide-art='true'] .card__front > img {
+  opacity: 0.08 !important;
+}
+
+.studio-flat-host[data-hide-shine='true'] .card__shine {
+  opacity: 0 !important;
+}
+
+.studio-flat-host[data-hide-glare='true'] .card__glare {
+  opacity: 0 !important;
+}
+
+.studio-iso-viewport {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  user-select: none;
+  touch-action: none;
+}
+
+.studio-iso-viewport.is-exploded {
+  cursor: grab;
+}
+
+.studio-iso-viewport.is-exploded:active {
+  cursor: grabbing;
+}
+
+.studio-iso-stack {
+  position: relative;
+  width: 230px;
+  aspect-ratio: 0.718;
+  transform-style: preserve-3d;
+  transition: transform 0.06s linear;
+}
+
+.studio-iso-plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.55% / 3.5%;
+  border: 1px solid rgba(216, 195, 158, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  background: rgba(20, 22, 26, 0.72);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.studio-iso-plane.is-hidden {
+  opacity: 0.04 !important;
+  border-style: dashed;
+}
+
+.studio-iso-plane-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-iso-plane-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.studio-iso-label {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #f3efe6;
+  background: rgba(17, 18, 20, 0.92);
+  border: 1px solid #3d424d;
+  padding: 4px 8px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-iso-label::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: rgba(216, 195, 158, 0.6);
+}
+
+.studio-iso-shine {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    125deg,
+    #f80e35 0%,
+    #eedf10 16%,
+    #21e985 32%,
+    #0dbde9 48%,
+    #c929f1 64%,
+    #f80e35 80%
+  );
+  background-size: 260% 260%;
+  background-position: var(--iso-px, 50%) var(--iso-py, 50%);
+  opacity: 0.88;
+}
+
+.studio-iso-glare {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    farthest-corner circle at var(--iso-px, 50%) var(--iso-py, 50%),
+    rgba(255, 255, 255, 0.9) 8%,
+    rgba(255, 255, 255, 0.35) 26%,
+    rgba(0, 0, 0, 0.55) 85%
+  );
+}

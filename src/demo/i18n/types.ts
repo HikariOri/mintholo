@@ -78,11 +78,86 @@ export interface LocaleDictionary {
   poke: {
     tabPokemon: string
     tabOriginals: string
+    tabStudio: string
     searchPlaceholder: string
     searchResults: string
     clearSearch: string
     noResults: string
     cardsUnit: string
     sections: Record<PokeSectionId, { title: string; description: string }>
+  }
+  studio: {
+    title: string
+    subtitle: string
+    copied: string
+    tabs: {
+      dissector: string
+      workbench: string
+      sandbox: string
+      matrix: string
+    }
+    triptych: {
+      art: string
+      mask: string
+      foil: string
+      fallback: string
+      open: string
+    }
+    dissector: {
+      hintFlat: string
+      hintExploded: string
+      explodeBtn: string
+      collapseBtn: string
+      spacingLabel: string
+      l0: string
+      l1: string
+      l2: string
+      l3: string
+      l4: string
+      noMask: string
+      noFoil: string
+      triptychTitle: string
+    }
+    workbench: {
+      searchPlaceholder: string
+      useMaskLabel: string
+      sendToDissector: string
+      selectorLabel: string
+      blendLabel: string
+      texturesLabel: string
+      importReqLabel: string
+      copyCss: string
+    }
+    sandbox: {
+      title: string
+      desc: string
+      stageHint: string
+      dropArt: string
+      dropMask: string
+      dropFoil: string
+      dropHint: string
+      optionalMask: string
+      optionalFoil: string
+      clearMask: string
+      resetDemo: string
+      rarityLabel: string
+      frameLabel: string
+      schemaLabel: string
+      copyJson: string
+    }
+    matrix: {
+      texturesTitle: string
+      cardsTitle: string
+      searchPlaceholder: string
+      allSections: string
+      colArt: string
+      colName: string
+      colSection: string
+      colRarity: string
+      colAssets: string
+      colAction: string
+      previewTriptych: string
+      dissectBtn: string
+    }
   }
 }

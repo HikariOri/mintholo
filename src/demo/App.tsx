@@ -14,6 +14,7 @@ import { CardBack, CardFront } from './components/CardFace'
 import { Gallery } from './components/Gallery'
 import { PlaygroundBar } from './components/PlaygroundBar'
 import { PokeGallery } from './components/PokeGallery'
+import { StudioView } from './studio/StudioView'
 import { DEMO_CARDS } from './data/cards'
 import type { DemoCardData } from './data/cards'
 import { DEFAULT_PLAYGROUND_SETTINGS } from './data/playground'
@@ -22,7 +23,7 @@ import { POKE_CARD_BACK_URL, POKE_SHOWCASE_CARD } from './data/pokeCards'
 import { LOCALE_OPTIONS } from './i18n/translations'
 import { useI18n } from './i18n/useI18n'
 
-type CollectionTab = 'pokemon' | 'originals'
+type CollectionTab = 'pokemon' | 'originals' | 'studio'
 
 const GITHUB_REPO_URL = 'https://github.com/HikariOri/mintholo'
 
@@ -146,6 +147,23 @@ export function App() {
               >
                 {t.poke.tabOriginals}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={collection === 'studio'}
+                onClick={() => {
+                  setActiveCard(null)
+                  setSelectedOriginal(null)
+                  setCollection('studio')
+                }}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  collection === 'studio'
+                    ? 'bg-[#202329] text-[#d8c39e]'
+                    : 'text-[#7e8490] hover:text-[#f3efe6]'
+                }`}
+              >
+                {t.poke.tabStudio}
+              </button>
             </div>
           </div>
 
@@ -189,7 +207,11 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 sm:pt-14">
-        {/* Optical Inspection Table Hero */}
+        {collection === 'studio' ? (
+          <StudioView />
+        ) : (
+          <>
+            {/* Optical Inspection Table Hero */}
         <section className="grid grid-cols-1 items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <h1 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] text-[#f3efe6] sm:text-5xl sm:leading-[1.08]">
@@ -323,6 +345,8 @@ export function App() {
             />
           )}
         </section>
+          </>
+        )}
       </main>
 
       {/* Quiet Footer */}
