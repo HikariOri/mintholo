@@ -1,0 +1,1 @@
+var e={presetOverride:`default`,spring:{stiffness:120,damping:20,mass:1},maxTilt:14,shineIntensity:1,useMask:!0,gyroscope:!1};export{e as t};
