@@ -1,4 +1,4 @@
-import { Check, Copy, Layers, RotateCcw, Search, Upload, X } from 'lucide-react'
+import { Check, Copy, Layers, Maximize2, Minimize2, RotateCcw, Search, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { PokeHoloCard } from '../../holo'
@@ -139,7 +139,11 @@ export function StudioView({
     [onSelectCard],
   )
   const [explodePx, setExplodePx] = useState(0)
-  const [orbit, setOrbit] = useState({ y: -36, x: 16 })
+  const [orbit, setOrbit] = useState({ y: -34, x: 16 })
+  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [zoom, setZoom] = useState(1)
+  const [isDraggingStage, setIsDraggingStage] = useState(false)
+  const [isStageExpanded, setIsStageExpanded] = useState(false)
   const [layers, setLayers] = useState({
     art: true,
     mask: true,
@@ -148,12 +152,26 @@ export function StudioView({
     glare: true,
   })
   const [isoPointer, setIsoPointer] = useState({ x: 55, y: 38 })
-  const dragRef = useRef<{ active: boolean; sx: number; sy: number; oy: number; ox: number }>({
+  const isoViewportRef = useRef<HTMLDivElement | null>(null)
+  const explodeAnimRef = useRef<number | null>(null)
+  const dragRef = useRef<{
+    active: boolean
+    mode: 'orbit' | 'pan'
+    sx: number
+    sy: number
+    oy: number
+    ox: number
+    px: number
+    py: number
+  }>({
     active: false,
+    mode: 'orbit',
     sx: 0,
     sy: 0,
-    oy: -36,
+    oy: -34,
     ox: 16,
+    px: 0,
+    py: 0,
   })
 
   const specimens = useMemo(
@@ -164,19 +182,76 @@ export function StudioView({
     [],
   )
 
+  const animateExplodeTo = useCallback((targetPx: number) => {
+    if (explodeAnimRef.current !== null) {
+      window.cancelAnimationFrame(explodeAnimRef.current)
+      explodeAnimRef.current = null
+    }
+    const duration = 340
+    const startTime = performance.now()
+    let startVal: number | null = null
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setExplodePx((prev) => {
+        if (startVal === null) startVal = prev
+        return Math.round(startVal + (targetPx - startVal) * eased)
+      })
+      if (progress < 1) {
+        explodeAnimRef.current = window.requestAnimationFrame(step)
+      } else {
+        explodeAnimRef.current = null
+      }
+    }
+    explodeAnimRef.current = window.requestAnimationFrame(step)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (explodeAnimRef.current !== null) {
+        window.cancelAnimationFrame(explodeAnimRef.current)
+      }
+    }
+  }, [])
+
+  // Smooth wheel zoom when cursor is over the exploded 3D stage
+  useEffect(() => {
+    const el = isoViewportRef.current
+    if (!el || explodePx <= 0) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const factor = e.deltaY < 0 ? 1.08 : 0.92
+      setZoom((prev) => Math.max(0.55, Math.min(1.85, Number((prev * factor).toFixed(3)))))
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [explodePx])
+
+  const resetIsoCamera = useCallback(() => {
+    setOrbit({ y: -34, x: 16 })
+    setPan({ x: 0, y: 0 })
+    setZoom(1)
+  }, [])
+
   const handleIsoPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (explodePx === 0) return
+      const isPan = e.button === 1 || e.button === 2 || e.shiftKey
       dragRef.current = {
         active: true,
+        mode: isPan ? 'pan' : 'orbit',
         sx: e.clientX,
         sy: e.clientY,
         oy: orbit.y,
         ox: orbit.x,
+        px: pan.x,
+        py: pan.y,
       }
+      setIsDraggingStage(true)
       e.currentTarget.setPointerCapture(e.pointerId)
     },
-    [explodePx, orbit.x, orbit.y],
+    [explodePx, orbit.x, orbit.y, pan.x, pan.y],
   )
 
   const handleIsoPointerMove = useCallback(
@@ -188,15 +263,27 @@ export function StudioView({
       setIsoPointer({ x: px, y: py })
 
       if (!dragRef.current.active) return
-      const nextY = Math.max(-75, Math.min(75, dragRef.current.oy + (e.clientX - dragRef.current.sx) * 0.45))
-      const nextX = Math.max(-40, Math.min(40, dragRef.current.ox - (e.clientY - dragRef.current.sy) * 0.35))
-      setOrbit({ x: nextX, y: nextY })
+      const dx = e.clientX - dragRef.current.sx
+      const dy = e.clientY - dragRef.current.sy
+
+      if (dragRef.current.mode === 'pan') {
+        setPan({
+          x: Math.max(-220, Math.min(220, dragRef.current.px + dx)),
+          y: Math.max(-180, Math.min(180, dragRef.current.py + dy)),
+        })
+      } else {
+        // Free 360deg horizontal orbit + wide ±80deg vertical pitch
+        const nextY = dragRef.current.oy + dx * 0.55
+        const nextX = Math.max(-80, Math.min(80, dragRef.current.ox - dy * 0.45))
+        setOrbit({ x: nextX, y: nextY })
+      }
     },
     [explodePx],
   )
 
   const handleIsoPointerUp = useCallback(() => {
     dragRef.current.active = false
+    setIsDraggingStage(false)
   }, [])
 
   // ==================== TAB 2: 22 RARITIES WORKBENCH ====================
@@ -310,13 +397,16 @@ export function StudioView({
   const [lightboxCard, setLightboxCard] = useState<PokeCardItem | null>(null)
 
   useEffect(() => {
-    if (!lightboxCard) return
+    if (!lightboxCard && !isStageExpanded) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxCard(null)
+      if (e.key === 'Escape') {
+        if (lightboxCard) setLightboxCard(null)
+        else if (isStageExpanded) setIsStageExpanded(false)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [lightboxCard])
+  }, [lightboxCard, isStageExpanded])
 
   const matrixCards = useMemo(() => {
     const q = matSearch.trim().toLowerCase()
@@ -336,6 +426,18 @@ export function StudioView({
 
   const exploded = explodePx > 0
   const isCommonDissector = dissectorCard.sectionId === 'common'
+
+  // Smooth continuous interpolation between flat card (0px) and exploded 3D stack (24px+)
+  const explodeT = Math.min(1, explodePx / 24)
+  const explodeEase = explodeT * explodeT * (3 - 2 * explodeT)
+  const flatCardOpacity = Math.max(0, 1 - explodePx / 16)
+  const stackOpacity = Math.min(1, explodePx / 14)
+  const labelOpacity = Math.max(0, Math.min(1, (explodePx - 12) / 14))
+  const effOrbitX = orbit.x * explodeEase
+  const effOrbitY = orbit.y * explodeEase
+  const effPanX = pan.x * explodeEase
+  const effPanY = pan.y * explodeEase
+  const effZoom = 1 + (zoom - 1) * explodeEase
 
   return (
     <div className="space-y-8">
@@ -398,144 +500,299 @@ export function StudioView({
           </div>
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            {/* Left Stage */}
+            {/* Backdrop when 3D Viewer is expanded fullscreen */}
+            {isStageExpanded && (
+              <div
+                aria-hidden="true"
+                onClick={() => setIsStageExpanded(false)}
+                className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm"
+              />
+            )}
+
+            {/* Left Stage (supports seamless fullscreen expand) */}
             <section
-              className={`mh-lighttable relative flex flex-col items-center justify-between rounded-xl border border-[#2a2d34] bg-[#16181c] p-5 lg:col-span-7 ${
-                exploded ? 'overflow-hidden' : ''
+              className={`mh-lighttable flex flex-col justify-between rounded-xl border border-[#2a2d34] bg-[#16181c] ${
+                isStageExpanded
+                  ? 'fixed inset-4 z-50 overflow-hidden shadow-2xl sm:inset-6'
+                  : 'relative lg:col-span-7'
               }`}
             >
-              <p className="mb-2 text-center text-xs text-[#7e8490]">
-                {exploded ? st.dissector.hintExploded : st.dissector.hintFlat}
-              </p>
+              {/* Top Hint & Expand Bar — isolated above 3D viewport so zoomed cards never cover text */}
+              <div className="relative z-20 flex items-center justify-between gap-3 border-b border-[#2a2d34]/80 bg-[#16181c]/90 px-4 py-2.5 backdrop-blur-sm">
+                <p className="text-xs text-[#8f95a0]">
+                  {exploded ? st.dissector.hintExploded : st.dissector.hintFlat}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isStageExpanded && !exploded) {
+                      resetIsoCamera()
+                      animateExplodeTo(48)
+                    }
+                    setIsStageExpanded((prev) => !prev)
+                  }}
+                  title={isStageExpanded ? 'Exit Fullscreen (Esc)' : 'Expand 3D Viewer'}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#2a2d34] bg-[#111214]/90 px-2.5 py-1 text-[11px] text-[#b9bec8] transition hover:border-[#d8c39e]/70 hover:text-[#f3efe6]"
+                >
+                  {isStageExpanded ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                  <span>{isStageExpanded ? 'Esc' : 'Expand'}</span>
+                </button>
+              </div>
 
               <div
-                className={`studio-iso-viewport ${exploded ? 'is-exploded' : ''}`}
+                ref={isoViewportRef}
+                className={`studio-iso-viewport ${exploded ? 'is-exploded overflow-hidden' : ''} ${
+                  isStageExpanded ? 'is-fullscreen' : ''
+                }`}
                 onPointerDown={handleIsoPointerDown}
                 onPointerMove={handleIsoPointerMove}
                 onPointerUp={handleIsoPointerUp}
                 onPointerCancel={handleIsoPointerUp}
+                onDoubleClick={() => {
+                  if (exploded) resetIsoCamera()
+                }}
+                onContextMenu={(e) => {
+                  if (exploded) e.preventDefault()
+                }}
               >
-                {!exploded ? (
+                {/* Flat Interactive Card — stays mounted & smoothly cross-fades out over 0..16px */}
+                <div
+                  className="studio-stage-host studio-flat-host w-[250px] transition-opacity duration-150"
+                  style={{
+                    opacity: flatCardOpacity,
+                    pointerEvents: exploded ? 'none' : 'auto',
+                  }}
+                  data-hide-art={layers.art ? 'false' : 'true'}
+                  data-hide-shine={layers.shine ? 'false' : 'true'}
+                  data-hide-glare={layers.glare ? 'false' : 'true'}
+                >
+                  <PokeHoloCard
+                    key={`${dissectorCard.id}-${layers.mask}-${layers.foil}`}
+                    uid={`studio-dissector-${dissectorCard.id}`}
+                    id={dissectorCard.id}
+                    name={dissectorCard.name}
+                    number={dissectorCard.number}
+                    set={dissectorCard.set}
+                    types={dissectorCard.types}
+                    subtypes={dissectorCard.subtypes}
+                    supertype={dissectorCard.supertype}
+                    rarity={isCommonDissector ? 'Common' : dissectorCard.resolvedRarity}
+                    img={dissectorCard.images.large}
+                    back={POKE_CARD_BACK_URL}
+                    foil={layers.foil && !isCommonDissector ? (dissectorCard.foilTextureUrl ?? '') : ''}
+                    mask={layers.mask && !isCommonDissector ? (dissectorCard.maskUrl ?? '') : ''}
+                    useMask={layers.mask}
+                  />
+                </div>
+
+                {/* 5-Plane 3D Exploded Stack — never set opacity/will-change:opacity here or preserve-3d flattens! */}
+                <div
+                  className={`studio-iso-stack ${isDraggingStage ? 'is-dragging' : ''}`}
+                  style={
+                    {
+                      visibility: exploded ? 'visible' : 'hidden',
+                      transform: `translate3d(${effPanX.toFixed(1)}px, ${effPanY.toFixed(1)}px, 0) scale(${effZoom.toFixed(3)}) rotateX(${effOrbitX.toFixed(1)}deg) rotateY(${effOrbitY.toFixed(1)}deg)`,
+                      '--iso-px': `${isoPointer.x.toFixed(1)}%`,
+                      '--iso-py': `${isoPointer.y.toFixed(1)}%`,
+                    } as React.CSSProperties
+                  }
+                >
                   <div
-                    className="studio-stage-host studio-flat-host w-[275px]"
-                    data-hide-art={layers.art ? 'false' : 'true'}
-                    data-hide-shine={layers.shine ? 'false' : 'true'}
-                    data-hide-glare={layers.glare ? 'false' : 'true'}
+                    className={`studio-iso-plane ${!layers.art ? 'is-hidden' : ''}`}
+                    style={{
+                      transform: `translateZ(${-explodePx * 2}px)`,
+                      opacity: layers.art ? stackOpacity : undefined,
+                    }}
                   >
-                    <PokeHoloCard
-                      key={`${dissectorCard.id}-${layers.mask}-${layers.foil}`}
-                      uid={`studio-dissector-${dissectorCard.id}`}
-                      id={dissectorCard.id}
-                      name={dissectorCard.name}
-                      number={dissectorCard.number}
-                      set={dissectorCard.set}
-                      types={dissectorCard.types}
-                      subtypes={dissectorCard.subtypes}
-                      supertype={dissectorCard.supertype}
-                      rarity={isCommonDissector ? 'Common' : dissectorCard.resolvedRarity}
-                      img={dissectorCard.images.large}
-                      back={POKE_CARD_BACK_URL}
-                      foil={layers.foil && !isCommonDissector ? (dissectorCard.foilTextureUrl ?? '') : ''}
-                      mask={layers.mask && !isCommonDissector ? (dissectorCard.maskUrl ?? '') : ''}
-                      useMask={layers.mask}
-                    />
+                    <div className="studio-iso-plane-inner">
+                      <img src={dissectorCard.images.large} alt={dissectorCard.name} />
+                    </div>
+                    <div className="studio-iso-label" style={{ opacity: labelOpacity }}>
+                      <span className="font-semibold text-[#d8c39e]">L0</span> {st.dissector.l0}
+                    </div>
                   </div>
-                ) : (
+
                   <div
-                    className="studio-iso-stack"
-                    style={
-                      {
-                        transform: `translateX(-40px) rotateX(${orbit.x}deg) rotateY(${orbit.y}deg)`,
-                        '--iso-px': `${isoPointer.x.toFixed(1)}%`,
-                        '--iso-py': `${isoPointer.y.toFixed(1)}%`,
-                      } as React.CSSProperties
-                    }
+                    className={`studio-iso-plane ${!layers.mask ? 'is-hidden' : ''}`}
+                    style={{
+                      transform: `translateZ(${-explodePx}px)`,
+                      opacity: layers.mask ? stackOpacity : undefined,
+                    }}
                   >
-                    <div
-                      className={`studio-iso-plane ${!layers.art ? 'is-hidden' : ''}`}
-                      style={{ transform: `translateZ(${-explodePx * 2}px)` }}
+                    <div className="studio-iso-plane-inner mh-checker">
+                      {dissectorCard.maskUrl ? (
+                        <img src={dissectorCard.maskUrl} alt="Alpha Mask" />
+                      ) : (
+                        <span className="px-3 text-center text-xs text-[#7e8490]">
+                          {st.dissector.noMask}
+                        </span>
+                      )}
+                    </div>
+                    <div className="studio-iso-label" style={{ opacity: labelOpacity }}>
+                      <span className="font-semibold text-[#d8c39e]">L1</span> {st.dissector.l1}
+                    </div>
+                  </div>
+
+                  <div
+                    className={`studio-iso-plane ${!layers.foil ? 'is-hidden' : ''}`}
+                    style={{
+                      transform: 'translateZ(0px)',
+                      opacity: layers.foil ? stackOpacity : undefined,
+                    }}
+                  >
+                    <div className="studio-iso-plane-inner mh-checker">
+                      {dissectorCard.foilTextureUrl ? (
+                        <img src={dissectorCard.foilTextureUrl} alt="Foil Texture" />
+                      ) : (
+                        <span className="px-3 text-center text-xs text-[#7e8490]">
+                          {st.dissector.noFoil}
+                        </span>
+                      )}
+                    </div>
+                    <div className="studio-iso-label" style={{ opacity: labelOpacity }}>
+                      <span className="font-semibold text-[#d8c39e]">L2</span> {st.dissector.l2}
+                    </div>
+                  </div>
+
+                  <div
+                    className={`studio-iso-plane ${!layers.shine ? 'is-hidden' : ''}`}
+                    style={{
+                      transform: `translateZ(${explodePx}px)`,
+                      opacity: layers.shine ? stackOpacity : undefined,
+                    }}
+                  >
+                    <div className="studio-iso-plane-inner">
+                      <div
+                        className="studio-iso-shine"
+                        style={
+                          dissectorCard.maskUrl && layers.mask
+                            ? {
+                                WebkitMaskImage: `url("${dissectorCard.maskUrl}")`,
+                                maskImage: `url("${dissectorCard.maskUrl}")`,
+                                WebkitMaskSize: 'cover',
+                                maskSize: 'cover',
+                              }
+                            : undefined
+                        }
+                      />
+                    </div>
+                    <div className="studio-iso-label" style={{ opacity: labelOpacity }}>
+                      <span className="font-semibold text-[#d8c39e]">L3</span> {st.dissector.l3}
+                    </div>
+                  </div>
+
+                  <div
+                    className={`studio-iso-plane ${!layers.glare ? 'is-hidden' : ''}`}
+                    style={{
+                      transform: `translateZ(${explodePx * 2}px)`,
+                      opacity: layers.glare ? stackOpacity : undefined,
+                    }}
+                  >
+                    <div className="studio-iso-plane-inner">
+                      <div className="studio-iso-glare" />
+                    </div>
+                    <div className="studio-iso-label" style={{ opacity: labelOpacity }}>
+                      <span className="font-semibold text-[#d8c39e]">L4</span> {st.dissector.l4}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating Camera Presets, Spacing & Zoom Bar — isolated below 3D viewport */}
+              <div
+                className={`relative z-20 flex w-full flex-wrap items-center justify-between gap-2 border-t border-[#2a2d34]/80 bg-[#16181c]/90 px-4 py-2.5 text-[11px] backdrop-blur-sm transition-opacity duration-200 ${
+                  exploded || isStageExpanded ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      ['Iso', -34, 16],
+                      ['Side', -74, 6],
+                      ['Front', 0, 0],
+                      ['Back', 180, 10],
+                    ] as const
+                  ).map(([name, oy, ox]) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => {
+                        setOrbit({ y: oy, x: ox })
+                        setPan({ x: 0, y: 0 })
+                      }}
+                      className="rounded border border-[#2a2d34] bg-[#111214]/90 px-2 py-0.5 text-[#b9bec8] transition hover:border-[#d8c39e]/70 hover:text-[#f3efe6]"
                     >
-                      <div className="studio-iso-plane-inner">
-                        <img src={dissectorCard.images.large} alt={dissectorCard.name} />
-                      </div>
-                      <div className="studio-iso-label">
-                        <span className="font-semibold text-[#d8c39e]">L0</span> {st.dissector.l0}
-                      </div>
+                      {name}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={resetIsoCamera}
+                    className="inline-flex items-center gap-1 rounded border border-[#2a2d34] bg-[#111214]/90 px-2 py-0.5 text-[#d8c39e] transition hover:border-[#d8c39e]"
+                  >
+                    <RotateCcw size={10} />
+                    <span>Reset</span>
+                  </button>
+                </div>
+
+                {isStageExpanded && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          ['art', 'L0', st.dissector.l0],
+                          ['mask', 'L1', st.dissector.l1],
+                          ['foil', 'L2', st.dissector.l2],
+                          ['shine', 'L3', st.dissector.l3],
+                          ['glare', 'L4', st.dissector.l4],
+                        ] as const
+                      ).map(([key, code, title]) => {
+                        const on = layers[key]
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            title={title}
+                            onClick={() =>
+                              setLayers((prev) => ({ ...prev, [key]: !prev[key] }))
+                            }
+                            className={`rounded border px-2 py-0.5 font-mono transition ${
+                              on
+                                ? 'border-[#d8c39e]/80 bg-[#d8c39e]/16 text-[#f3efe6]'
+                                : 'border-[#2a2d34] bg-[#111214]/80 text-[#666c78] line-through hover:text-[#b9bec8]'
+                            }`}
+                          >
+                            {code}
+                          </button>
+                        )
+                      })}
                     </div>
 
-                    <div
-                      className={`studio-iso-plane ${!layers.mask ? 'is-hidden' : ''}`}
-                      style={{ transform: `translateZ(${-explodePx}px)` }}
-                    >
-                      <div className="studio-iso-plane-inner mh-checker">
-                        {dissectorCard.maskUrl ? (
-                          <img src={dissectorCard.maskUrl} alt="Alpha Mask" />
-                        ) : (
-                          <span className="px-3 text-center text-xs text-[#7e8490]">
-                            {st.dissector.noMask}
-                          </span>
-                        )}
-                      </div>
-                      <div className="studio-iso-label">
-                        <span className="font-semibold text-[#d8c39e]">L1</span> {st.dissector.l1}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`studio-iso-plane ${!layers.foil ? 'is-hidden' : ''}`}
-                      style={{ transform: 'translateZ(0px)' }}
-                    >
-                      <div className="studio-iso-plane-inner mh-checker">
-                        {dissectorCard.foilTextureUrl ? (
-                          <img src={dissectorCard.foilTextureUrl} alt="Foil Texture" />
-                        ) : (
-                          <span className="px-3 text-center text-xs text-[#7e8490]">
-                            {st.dissector.noFoil}
-                          </span>
-                        )}
-                      </div>
-                      <div className="studio-iso-label">
-                        <span className="font-semibold text-[#d8c39e]">L2</span> {st.dissector.l2}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`studio-iso-plane ${!layers.shine ? 'is-hidden' : ''}`}
-                      style={{ transform: `translateZ(${explodePx}px)` }}
-                    >
-                      <div className="studio-iso-plane-inner">
-                        <div
-                          className="studio-iso-shine"
-                          style={
-                            dissectorCard.maskUrl && layers.mask
-                              ? {
-                                  WebkitMaskImage: `url("${dissectorCard.maskUrl}")`,
-                                  maskImage: `url("${dissectorCard.maskUrl}")`,
-                                  WebkitMaskSize: 'cover',
-                                  maskSize: 'cover',
-                                }
-                              : undefined
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#8f95a0]">{st.dissector.spacingLabel}</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={72}
+                        step={1}
+                        value={explodePx}
+                        onChange={(e) => {
+                          if (explodeAnimRef.current !== null) {
+                            window.cancelAnimationFrame(explodeAnimRef.current)
+                            explodeAnimRef.current = null
                           }
-                        />
-                      </div>
-                      <div className="studio-iso-label">
-                        <span className="font-semibold text-[#d8c39e]">L3</span> {st.dissector.l3}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`studio-iso-plane ${!layers.glare ? 'is-hidden' : ''}`}
-                      style={{ transform: `translateZ(${explodePx * 2}px)` }}
-                    >
-                      <div className="studio-iso-plane-inner">
-                        <div className="studio-iso-glare" />
-                      </div>
-                      <div className="studio-iso-label">
-                        <span className="font-semibold text-[#d8c39e]">L4</span> {st.dissector.l4}
-                      </div>
+                          setExplodePx(Number(e.target.value))
+                        }}
+                        className="mh-slider w-28"
+                      />
+                      <span className="w-8 font-mono text-[#d8c39e]">{explodePx}px</span>
                     </div>
                   </div>
                 )}
+
+                <span className="font-mono text-[#7e8490]">
+                  {Math.round(zoom * 100)}% · Shift/Right-Drag Pan · Wheel Zoom
+                </span>
               </div>
             </section>
 
@@ -558,8 +815,12 @@ export function StudioView({
                 <button
                   type="button"
                   onClick={() => {
-                    setExplodePx((prev) => (prev > 0 ? 0 : 42))
-                    setOrbit({ y: -36, x: 16 })
+                    if (exploded) {
+                      animateExplodeTo(0)
+                    } else {
+                      resetIsoCamera()
+                      animateExplodeTo(46)
+                    }
                   }}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#d8c39e] bg-[#d8c39e]/14 px-3 py-1.5 text-xs font-medium text-[#f3efe6] transition hover:bg-[#d8c39e]/22"
                 >
@@ -581,7 +842,13 @@ export function StudioView({
                   max={56}
                   step={1}
                   value={explodePx}
-                  onChange={(e) => setExplodePx(Number(e.target.value))}
+                  onChange={(e) => {
+                    if (explodeAnimRef.current !== null) {
+                      window.cancelAnimationFrame(explodeAnimRef.current)
+                      explodeAnimRef.current = null
+                    }
+                    setExplodePx(Number(e.target.value))
+                  }}
                   className="mh-slider"
                 />
               </div>
