@@ -1,7 +1,6 @@
 import { Check, Copy, Layers, RotateCcw, Search, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { PokeHoloCard } from '../../holo'
 import {
   ALL_POKE_CARDS,
@@ -16,11 +15,16 @@ import {
   STUDIO_SPECIMEN_IDS,
   STUDIO_TEXTURES,
 } from './rarityCatalog'
-import type { StudioRaritySpec } from './rarityCatalog'
+import type { StudioRaritySpec, StudioTab } from './rarityCatalog'
 import './studio.css'
 
-type StudioTab = 'dissector' | 'workbench' | 'sandbox' | 'matrix'
-const VALID_STUDIO_TABS = new Set<StudioTab>(['dissector', 'workbench', 'sandbox', 'matrix'])
+export interface StudioViewProps {
+  activeTab: StudioTab
+  cardId?: string
+  onChangeTab: (tab: StudioTab) => void
+  onSelectCard: (cardId: string) => void
+  onSendToDissector: (cardId: string) => void
+}
 
 function copyToClipboard(text: string, onCopied: () => void) {
   if (navigator.clipboard?.writeText) {
@@ -107,38 +111,32 @@ function TriptychStrip({
   )
 }
 
-export function StudioView() {
+export function StudioView({
+  activeTab,
+  cardId,
+  onChangeTab,
+  onSelectCard,
+  onSendToDissector,
+}: StudioViewProps) {
   const { locale, t } = useI18n()
   const st = t.studio
-  const { tab: rawTab } = useParams<{ tab?: string }>()
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
 
-  const activeTab: StudioTab =
-    rawTab && VALID_STUDIO_TABS.has(rawTab as StudioTab) ? (rawTab as StudioTab) : 'dissector'
-
-  const setActiveTab = useCallback(
-    (tab: StudioTab) => {
-      void navigate(`/studio/${tab}`)
-    },
-    [navigate],
-  )
+  const setActiveTab = onChangeTab
 
   // ==================== TAB 1: 3D LAYER DISSECTOR ====================
-  const cardIdParam = searchParams.get('card')
   const dissectorCard = useMemo<PokeCardItem>(() => {
-    if (cardIdParam) {
-      const found = ALL_POKE_CARDS.find((c) => c.id === cardIdParam)
+    if (cardId) {
+      const found = ALL_POKE_CARDS.find((c) => c.id === cardId)
       if (found) return found
     }
     return POKE_SHOWCASE_CARD
-  }, [cardIdParam])
+  }, [cardId])
 
   const setDissectorCard = useCallback(
     (card: PokeCardItem) => {
-      setSearchParams({ card: card.id }, { replace: true })
+      onSelectCard(card.id)
     },
-    [setSearchParams],
+    [onSelectCard],
   )
   const [explodePx, setExplodePx] = useState(0)
   const [orbit, setOrbit] = useState({ y: -36, x: 16 })
@@ -332,7 +330,7 @@ export function StudioView() {
   }, [matSearch, matSection])
 
   const sendToDissector = (card: PokeCardItem) => {
-    void navigate(`/studio/dissector?card=${encodeURIComponent(card.id)}`)
+    onSendToDissector(card.id)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

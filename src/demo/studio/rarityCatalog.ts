@@ -61,6 +61,14 @@ export const STUDIO_TEXTURES: StudioTextureItem[] = [
   { filename: 'galaxy.jpg', url: galaxyTex, purposeEn: 'Deep space nebula backdrop', purposeZh: '深空星云参考贴图', purposeJa: '深宇宙星雲テクスチャ' },
 ]
 
+export type StudioTab = 'dissector' | 'workbench' | 'sandbox' | 'matrix'
+
+const VALID_STUDIO_TABS = new Set<StudioTab>(['dissector', 'workbench', 'sandbox', 'matrix'])
+
+export function isValidStudioTab(value: string | undefined): value is StudioTab {
+  return Boolean(value && VALID_STUDIO_TABS.has(value as StudioTab))
+}
+
 export interface StudioRaritySpec {
   file: string
   nameZh: string
